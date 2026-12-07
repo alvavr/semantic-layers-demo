@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+# La base de datos se regenera con data/generate.py (los Parquet sí se versionan, para Power BI)
+data/swellco.duckdb
+data/swellco.duckdb.wal
+data/tmp/

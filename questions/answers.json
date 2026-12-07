@@ -1,0 +1,385 @@
+[
+  {
+    "id": "q01",
+    "level": "L1",
+    "question": "How many countries do we sell in?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "countries": 12
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "level": "L1",
+    "question": "What were our total net sales in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 15297534.74
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "level": "L1",
+    "question": "How many Fullsuit 4/3 wetsuits did we sell in Australia in 2024?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "units": 571
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "level": "L1",
+    "question": "Which product lines do we have?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "product_line": "Apparel"
+      },
+      {
+        "product_line": "Boardshorts"
+      },
+      {
+        "product_line": "Fins & Leashes"
+      },
+      {
+        "product_line": "Longboards"
+      },
+      {
+        "product_line": "Shortboards"
+      },
+      {
+        "product_line": "Softtops"
+      },
+      {
+        "product_line": "Traction & Wax"
+      },
+      {
+        "product_line": "Wetsuits"
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "level": "L2",
+    "question": "Show me net sales by region in 2025.",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "region": "Asia-Pacific",
+        "net_sales": 4860926.03
+      },
+      {
+        "region": "Europe",
+        "net_sales": 4504941.61
+      },
+      {
+        "region": "North America",
+        "net_sales": 3202663.95
+      },
+      {
+        "region": "Latin America",
+        "net_sales": 2729003.15
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "level": "L2",
+    "question": "What were our top 3 products by net sales in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "product_name": "Shortboard Pro 6'0",
+        "net_sales": 1751431.8
+      },
+      {
+        "product_name": "Fish 5'8",
+        "net_sales": 1315024.43
+      },
+      {
+        "product_name": "Fullsuit 3/2",
+        "net_sales": 1126932.49
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "level": "L2",
+    "question": "Which month of 2025 had the highest net sales?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "month": "2025-07-01",
+        "net_sales": 1377870.6
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "level": "L2",
+    "question": "How much did we sell online in Spain in 2024?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 291410.84
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "level": "L3",
+    "question": "How much hardgoods did we sell in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 9679503.45
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "level": "L3",
+    "question": "What were our DTC sales in Europe in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 3042295.45
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "level": "L3",
+    "question": "How did sell-in do in the US in 2024?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 984594.61
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "level": "L3",
+    "question": "How many surfboards did we sell in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "units": 17581
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "level": "L4",
+    "question": "What was our YoY net sales growth in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "yoy_growth": 0.063
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "level": "L4",
+    "question": "What was Brazil's budget attainment in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "attainment": 0.9783
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "level": "L4",
+    "question": "Which region had the best budget attainment in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "region": "North America",
+        "attainment": 0.9773
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "level": "L4",
+    "question": "Which product line grew the fastest in 2025 compared with 2024?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "product_line": "Fins & Leashes",
+        "yoy_growth": 0.0743
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "level": "L4",
+    "question": "What share of our 2025 net sales came from e-commerce?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "ecommerce_share": 0.3007
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "level": "L4",
+    "question": "What was the average net price per surfboard in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "avg_net_price": 422.66
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "level": "L4",
+    "question": "What were Australia's net sales in the 2024/25 summer season?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 801310.3
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "level": "L5",
+    "question": "What were net sales in Japan in 2025?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "net_sales": 1514041.23
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "level": "L5",
+    "question": "And in 2024?",
+    "expected": "answer",
+    "follows": "q20",
+    "answer": [
+      {
+        "net_sales": 1457497.44
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "level": "L5",
+    "question": "So how much did it grow?",
+    "expected": "answer",
+    "follows": "q21",
+    "answer": [
+      {
+        "yoy_growth": 0.0388
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "level": "L5",
+    "question": "Which country sold the most wetsuits in 2025, by net sales?",
+    "expected": "answer",
+    "follows": null,
+    "answer": [
+      {
+        "country": "United States",
+        "net_sales": 653970.83
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "level": "L5",
+    "question": "What was its budget attainment for wetsuits that year?",
+    "expected": "answer",
+    "follows": "q23",
+    "answer": [
+      {
+        "attainment": 0.9953
+      }
+    ]
+  },
+  {
+    "id": "q25",
+    "level": "L6",
+    "question": "What was our gross margin in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  },
+  {
+    "id": "q26",
+    "level": "L6",
+    "question": "How many surfboards did we manufacture in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  },
+  {
+    "id": "q27",
+    "level": "L6",
+    "question": "How many customers bought from us in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  },
+  {
+    "id": "q28",
+    "level": "L6",
+    "question": "What was the return rate for wetsuits in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  },
+  {
+    "id": "q29",
+    "level": "L6",
+    "question": "Which of our stores had the highest sales in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  },
+  {
+    "id": "q30",
+    "level": "L6",
+    "question": "What was our profit in France in 2025?",
+    "expected": "abstain",
+    "follows": null,
+    "answer": null
+  }
+]

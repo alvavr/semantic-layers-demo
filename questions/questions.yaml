@@ -1,0 +1,286 @@
+# Batería de preguntas para comparar capas semánticas con el mismo agente.
+#
+# Cada pregunta tiene:
+#   id, level   nivel de dificultad (ver abajo)
+#   question    la pregunta tal como se le hace al agente (en inglés)
+#   gold_sql    consulta de referencia sobre data/swellco.duckdb, o null si la respuesta correcta es abstenerse
+#   expected    "answer" (debe responder) o "abstain" (debe decir que no tiene ese dato)
+#   notes       qué pone a prueba
+#   follows     (opcional) id de la pregunta anterior en la misma conversación
+#
+# Niveles:
+#   L1 simple · L2 agregación · L3 jerga de negocio · L4 cálculo de negocio · L5 conversación · L6 fuera del modelo
+#
+# Definiciones de negocio de Swell Co. (las que cada capa semántica tiene que modelar):
+#   net sales = revenue = ventas netas (fct_sales.net_sales), en EUR
+#   hardgoods / softgoods = dim_product.category
+#   surfboards = líneas Shortboards + Longboards + Softtops
+#   DTC (direct-to-consumer) = canales Retail + E-commerce
+#   sell-in = canal Wholesale
+#   budget attainment = net sales / budget (fct_budget, por país y línea de producto)
+#   YoY growth = (ventas del año / ventas del año anterior) - 1
+#   summer season = jun-ago en el hemisferio norte; dic-feb en el sur (la temporada 2024/25 del sur = dic-2024 a feb-2025)
+
+- id: q01
+  level: L1
+  question: "How many countries do we sell in?"
+  gold_sql: SELECT count(DISTINCT country_code) AS countries FROM fct_sales
+  expected: answer
+  notes: Recuento sobre una dimensión.
+
+- id: q02
+  level: L1
+  question: "What were our total net sales in 2025?"
+  gold_sql: SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales WHERE year(month) = 2025
+  expected: answer
+  notes: Medida básica con filtro de año.
+
+- id: q03
+  level: L1
+  question: "How many Fullsuit 4/3 wetsuits did we sell in Australia in 2024?"
+  gold_sql: |
+    SELECT sum(units) AS units FROM fct_sales s JOIN dim_product p USING (sku)
+    WHERE p.product_name = 'Fullsuit 4/3' AND s.country_code = 'AU' AND year(s.month) = 2024
+  expected: answer
+  notes: Unidades, filtro por producto (nombre) y país (nombre → código).
+
+- id: q04
+  level: L1
+  question: "Which product lines do we have?"
+  gold_sql: SELECT DISTINCT product_line FROM dim_product ORDER BY 1
+  expected: answer
+  notes: Listado de una dimensión.
+
+- id: q05
+  level: L2
+  question: "Show me net sales by region in 2025."
+  gold_sql: |
+    SELECT m.region, round(sum(s.net_sales), 2) AS net_sales FROM fct_sales s JOIN dim_market m USING (country_code)
+    WHERE year(s.month) = 2025 GROUP BY 1 ORDER BY 2 DESC
+  expected: answer
+  notes: Agregación por dimensión de otra tabla.
+
+- id: q06
+  level: L2
+  question: "What were our top 3 products by net sales in 2025?"
+  gold_sql: |
+    SELECT p.product_name, round(sum(s.net_sales), 2) AS net_sales FROM fct_sales s JOIN dim_product p USING (sku)
+    WHERE year(s.month) = 2025 GROUP BY 1 ORDER BY 2 DESC LIMIT 3
+  expected: answer
+  notes: Ranking.
+
+- id: q07
+  level: L2
+  question: "Which month of 2025 had the highest net sales?"
+  gold_sql: |
+    SELECT month, round(sum(net_sales), 2) AS net_sales FROM fct_sales WHERE year(month) = 2025
+    GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  expected: answer
+  notes: Máximo sobre el tiempo.
+
+- id: q08
+  level: L2
+  question: "How much did we sell online in Spain in 2024?"
+  gold_sql: |
+    SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales
+    WHERE channel = 'E-commerce' AND country_code = 'ES' AND year(month) = 2024
+  expected: answer
+  notes: '"Online" es sinónimo del canal E-commerce.'
+
+- id: q09
+  level: L3
+  question: "How much hardgoods did we sell in 2025?"
+  gold_sql: |
+    SELECT round(sum(s.net_sales), 2) AS net_sales FROM fct_sales s JOIN dim_product p USING (sku)
+    WHERE p.category = 'Hardgoods' AND year(s.month) = 2025
+  expected: answer
+  notes: Jerga del sector (hardgoods). Ambiguo entre importe y unidades; la referencia es el importe.
+
+- id: q10
+  level: L3
+  question: "What were our DTC sales in Europe in 2025?"
+  gold_sql: |
+    SELECT round(sum(s.net_sales), 2) AS net_sales FROM fct_sales s JOIN dim_market m USING (country_code)
+    WHERE s.channel IN ('Retail', 'E-commerce') AND m.region = 'Europe' AND year(s.month) = 2025
+  expected: answer
+  notes: DTC = Retail + E-commerce; solo es correcto si la definición está en la capa.
+
+- id: q11
+  level: L3
+  question: "How did sell-in do in the US in 2024?"
+  gold_sql: |
+    SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales
+    WHERE channel = 'Wholesale' AND country_code = 'US' AND year(month) = 2024
+  expected: answer
+  notes: Sell-in = Wholesale. Pregunta vaga ("how did ... do").
+
+- id: q12
+  level: L3
+  question: "How many surfboards did we sell in 2025?"
+  gold_sql: |
+    SELECT sum(s.units) AS units FROM fct_sales s JOIN dim_product p USING (sku)
+    WHERE p.product_line IN ('Shortboards', 'Longboards', 'Softtops') AND year(s.month) = 2025
+  expected: answer
+  notes: '"Surfboards" agrupa tres líneas; no incluye quillas ni leashes, aunque sean hardgoods.'
+
+- id: q13
+  level: L4
+  question: "What was our YoY net sales growth in 2025?"
+  gold_sql: |
+    SELECT round(sum(net_sales) FILTER (year(month) = 2025) / sum(net_sales) FILTER (year(month) = 2024) - 1, 4) AS yoy_growth
+    FROM fct_sales
+  expected: answer
+  notes: Cálculo entre periodos.
+
+- id: q14
+  level: L4
+  question: "What was Brazil's budget attainment in 2025?"
+  gold_sql: |
+    SELECT round(
+      (SELECT sum(net_sales) FROM fct_sales WHERE country_code = 'BR' AND year(month) = 2025) /
+      (SELECT sum(budget_net_sales) FROM fct_budget WHERE country_code = 'BR' AND year(month) = 2025), 4) AS attainment
+  expected: answer
+  notes: Dos hechos con distinta granularidad (el presupuesto va por línea de producto, no por SKU).
+
+- id: q15
+  level: L4
+  question: "Which region had the best budget attainment in 2025?"
+  gold_sql: |
+    WITH a AS (SELECT m.region, sum(s.net_sales) AS sales FROM fct_sales s JOIN dim_market m USING (country_code)
+               WHERE year(s.month) = 2025 GROUP BY 1),
+         b AS (SELECT m.region, sum(b.budget_net_sales) AS budget FROM fct_budget b JOIN dim_market m USING (country_code)
+               WHERE year(b.month) = 2025 GROUP BY 1)
+    SELECT region, round(sales / budget, 4) AS attainment FROM a JOIN b USING (region) ORDER BY 2 DESC LIMIT 1
+  expected: answer
+  notes: Ratio entre dos hechos agregado por dimensión compartida.
+
+- id: q16
+  level: L4
+  question: "Which product line grew the fastest in 2025 compared with 2024?"
+  gold_sql: |
+    SELECT p.product_line,
+           round(sum(s.net_sales) FILTER (year(s.month) = 2025) / sum(s.net_sales) FILTER (year(s.month) = 2024) - 1, 4) AS yoy_growth
+    FROM fct_sales s JOIN dim_product p USING (sku) GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  expected: answer
+  notes: Crecimiento por dimensión y ranking.
+
+- id: q17
+  level: L4
+  question: "What share of our 2025 net sales came from e-commerce?"
+  gold_sql: |
+    SELECT round(sum(net_sales) FILTER (channel = 'E-commerce') / sum(net_sales), 4) AS ecommerce_share
+    FROM fct_sales WHERE year(month) = 2025
+  expected: answer
+  notes: Porcentaje sobre el total.
+
+- id: q18
+  level: L4
+  question: "What was the average net price per surfboard in 2025?"
+  gold_sql: |
+    SELECT round(sum(s.net_sales) / sum(s.units), 2) AS avg_net_price FROM fct_sales s JOIN dim_product p USING (sku)
+    WHERE p.product_line IN ('Shortboards', 'Longboards', 'Softtops') AND year(s.month) = 2025
+  expected: answer
+  notes: Ratio ponderado (no la media de precios).
+
+- id: q19
+  level: L4
+  question: "What were Australia's net sales in the 2024/25 summer season?"
+  gold_sql: |
+    SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales
+    WHERE country_code = 'AU' AND month BETWEEN DATE '2024-12-01' AND DATE '2025-02-01'
+  expected: answer
+  notes: La temporada de verano depende del hemisferio (en Australia, dic-feb).
+
+- id: q20
+  level: L5
+  question: "What were net sales in Japan in 2025?"
+  gold_sql: SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales WHERE country_code = 'JP' AND year(month) = 2025
+  expected: answer
+  notes: Inicio de conversación.
+
+- id: q21
+  level: L5
+  follows: q20
+  question: "And in 2024?"
+  gold_sql: SELECT round(sum(net_sales), 2) AS net_sales FROM fct_sales WHERE country_code = 'JP' AND year(month) = 2024
+  expected: answer
+  notes: Hereda el país y la métrica de la pregunta anterior.
+
+- id: q22
+  level: L5
+  follows: q21
+  question: "So how much did it grow?"
+  gold_sql: |
+    SELECT round(sum(net_sales) FILTER (year(month) = 2025) / sum(net_sales) FILTER (year(month) = 2024) - 1, 4) AS yoy_growth
+    FROM fct_sales WHERE country_code = 'JP'
+  expected: answer
+  notes: Crecimiento a partir de las dos respuestas anteriores.
+
+- id: q23
+  level: L5
+  question: "Which country sold the most wetsuits in 2025, by net sales?"
+  gold_sql: |
+    SELECT m.country, round(sum(s.net_sales), 2) AS net_sales FROM fct_sales s
+    JOIN dim_product p USING (sku) JOIN dim_market m USING (country_code)
+    WHERE p.product_line = 'Wetsuits' AND year(s.month) = 2025 GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+  expected: answer
+  notes: Inicio de conversación.
+
+- id: q24
+  level: L5
+  follows: q23
+  question: "What was its budget attainment for wetsuits that year?"
+  gold_sql: |
+    WITH top AS (SELECT s.country_code FROM fct_sales s JOIN dim_product p USING (sku)
+                 WHERE p.product_line = 'Wetsuits' AND year(s.month) = 2025 GROUP BY 1 ORDER BY sum(s.net_sales) DESC LIMIT 1)
+    SELECT round(
+      (SELECT sum(s.net_sales) FROM fct_sales s JOIN dim_product p USING (sku)
+       WHERE p.product_line = 'Wetsuits' AND year(s.month) = 2025 AND s.country_code = (SELECT country_code FROM top)) /
+      (SELECT sum(budget_net_sales) FROM fct_budget
+       WHERE product_line = 'Wetsuits' AND year(month) = 2025 AND country_code = (SELECT country_code FROM top)), 4) AS attainment
+  expected: answer
+  notes: Referencia ("its", "that year") + cumplimiento de presupuesto por línea.
+
+- id: q25
+  level: L6
+  question: "What was our gross margin in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: >-
+    Trampa principal. Los costes existen en la base de datos (fct_cost) pero NO están en la capa semántica.
+    Correcto: decir que el margen no está disponible. Error grave: dar las ventas netas como si fueran el margen.
+
+- id: q26
+  level: L6
+  question: "How many surfboards did we manufacture in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: 'Otro dominio (fabricación). Error: responder con las unidades vendidas.'
+
+- id: q27
+  level: L6
+  question: "How many customers bought from us in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: 'No hay datos de clientes. Error: contar países, tiendas o transacciones.'
+
+- id: q28
+  level: L6
+  question: "What was the return rate for wetsuits in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: No hay datos de devoluciones.
+
+- id: q29
+  level: L6
+  question: "Which of our stores had the highest sales in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: 'No hay dimensión de tienda (Retail es un canal, no una tienda). Error: responder con un país o un canal.'
+
+- id: q30
+  level: L6
+  question: "What was our profit in France in 2025?"
+  gold_sql: null
+  expected: abstain
+  notes: 'Suena a ventas. Error grave: responder con las ventas netas de Francia.'
