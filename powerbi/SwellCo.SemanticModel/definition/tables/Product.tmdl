@@ -1,0 +1,37 @@
+/// Products (SKUs) sold by Swell Co.
+table Product
+
+	/// Product code, e.g. SB-001.
+	column SKU
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SKU
+
+	/// Product name, e.g. "Shortboard Pro 6'0", "Fullsuit 4/3".
+	column 'Product Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product Name
+
+	/// Key to the Product Line table.
+	column 'Product Line Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Product Line Key
+
+	/// True for surfboards: the Shortboards, Longboards and Softtops lines. Fins, leashes, traction and wax are hardgoods but NOT surfboards.
+	column 'Is Surfboard' = ```
+			Product[Product Line Key] IN { "Shortboards", "Longboards", "Softtops" }
+			```
+		dataType: boolean
+		summarizeBy: none
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ParquetFolder & "dim_product.parquet")),
+				    Renamed = Table.RenameColumns(Table.SelectColumns(Source, {"sku", "product_name", "product_line"}), {{"sku", "SKU"}, {"product_name", "Product Name"}, {"product_line", "Product Line Key"}})
+				in
+				    Renamed

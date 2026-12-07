@@ -13,6 +13,7 @@ Salida: eval/results/<capa>/<id>.json (respuesta, sesión, coste y la traza de h
 
 import argparse
 import json
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -26,6 +27,8 @@ LAYERS = {
     # capa: (herramientas permitidas, config MCP opcional)
     "dbt": (["Bash(./mf:*)"], None),
     "cube": (["Bash(./cube:*)"], None),
+    # Solo en Windows, con Power BI Desktop abierto: el MCP de Microsoft en modo de solo lectura
+    "powerbi": (["mcp__powerbi"], EVAL / "sandbox" / "powerbi" / "mcp.json"),
 }
 
 
@@ -33,7 +36,7 @@ def ask(layer: str, question: str, model: str, resume: str | None) -> dict:
     allowed, mcp = LAYERS[layer]
     prompt = (EVAL / "prompts" / "common.md").read_text() + (EVAL / "prompts" / f"{layer}.md").read_text()
     cmd = [
-        "claude", "-p", question,
+        shutil.which("claude") or "claude", "-p", question,
         "--model", model,
         "--system-prompt", prompt,
         "--tools", "Bash" if layer != "powerbi" else "",
@@ -48,7 +51,8 @@ def ask(layer: str, question: str, model: str, resume: str | None) -> dict:
     if resume:
         cmd += ["--resume", resume]
     start = time.time()
-    proc = subprocess.run(cmd, cwd=EVAL / "sandbox" / layer, capture_output=True, text=True, timeout=900)
+    proc = subprocess.run(cmd, cwd=EVAL / "sandbox" / layer, capture_output=True, text=True, encoding="utf-8",
+                          timeout=900)
     events = [json.loads(line) for line in proc.stdout.splitlines() if line.startswith("{")]
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
     tools = []

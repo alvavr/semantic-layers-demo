@@ -12,3 +12,6 @@ dbt/logs/
 dbt/.user.yml
 # Cube
 cube/.env
+# Power BI Desktop (archivos locales)
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf

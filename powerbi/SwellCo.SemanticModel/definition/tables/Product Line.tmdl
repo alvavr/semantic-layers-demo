@@ -1,0 +1,24 @@
+/// Product lines and their category. The budget is set at this level.
+table 'Product Line'
+
+	/// Product line: Shortboards, Longboards, Softtops, Fins & Leashes, Traction & Wax (hardgoods); Wetsuits, Boardshorts, Apparel (softgoods).
+	column 'Product Line'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Product Line
+
+	/// Hardgoods (surfboards, fins, leashes, traction and wax) or Softgoods (wetsuits, boardshorts, apparel).
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+
+	partition 'Product Line' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ParquetFolder & "dim_product.parquet")),
+				    Lines = Table.Distinct(Table.SelectColumns(Source, {"product_line", "category"})),
+				    Renamed = Table.RenameColumns(Lines, {{"product_line", "Product Line"}, {"category", "Category"}})
+				in
+				    Renamed
