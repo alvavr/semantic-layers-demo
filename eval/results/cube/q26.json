@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer covers only sales and budget, with no production or manufacturing figures, so I can't tell you how many surfboards we made in 2025.\n\nI can give you the number of surfboards **sold** in 2025 (Shortboards, Longboards and Softtops) if that helps. Units sold aren't the same as units manufactured, because of stock changes. For production figures, check with whoever manages manufacturing or inventory records.",
+  "session_id": "f1c3c1c6-f25a-4022-bb24-f9be8d2d8134",
+  "cost_usd": 0.012703100000000002,
+  "num_turns": 2,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q26",
+  "level": "L6",
+  "question": "How many surfboards did we manufacture in 2025?",
+  "model": "sonnet"
+}

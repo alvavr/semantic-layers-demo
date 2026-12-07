@@ -1,0 +1,18 @@
+{
+  "answer": "We have eight product lines, in two categories:\n\n- **Hardgoods:** Shortboards, Longboards, Softtops, Fins & Leashes, Traction & Wax\n- **Softgoods:** Wetsuits, Boardshorts, Apparel\n\nShortboards, Longboards and Softtops are the surfboard lines.\n\nThis comes from the semantic layer's product line definitions, so no period or filters apply.",
+  "session_id": "14821d69-bd67-4b00-8502-c2ca58a43c89",
+  "cost_usd": 0.0125643,
+  "num_turns": 2,
+  "seconds": 5.4,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List views, measures and dimensions"
+    }
+  ],
+  "id": "q04",
+  "level": "L1",
+  "question": "Which product lines do we have?",
+  "model": "sonnet"
+}

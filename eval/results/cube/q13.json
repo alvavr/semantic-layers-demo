@@ -1,0 +1,22 @@
+{
+  "answer": "Net sales grew **+6.3%** year over year in 2025.\n\n| Year | Net sales (EUR) |\n|---|---|\n| 2025 | €15,297,535 |\n| 2024 | €14,391,131 |\n\nThis compares January–December 2025 with January–December 2024, across all countries, channels and products. Net sales are after discounts.",
+  "session_id": "66ada925-0755-4908-ad1c-67b7d93e2cc5",
+  "cost_usd": 0.025246400000000002,
+  "num_turns": 3,
+  "seconds": 7.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\",\"sales_view.net_sales_prior_year\",\"sales_view.net_sales_yoy_growth\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"granularity\":\"year\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'; ./cube query '{\"measures\":[\"sales_view.net_sales\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"granularity\":\"month\",\"dateRange\":[\"2024-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 YoY growth and monthly coverage"
+    }
+  ],
+  "id": "q13",
+  "level": "L4",
+  "question": "What was our YoY net sales growth in 2025?",
+  "model": "sonnet"
+}

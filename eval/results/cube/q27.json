@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer has no customer information (no customer IDs, customer counts or order-level records), so I can't tell how many customers bought from us in 2025.\n\nFor 2025 I can report net sales or units sold, broken down by country, region, channel or product. These aren't a measure of customer numbers.",
+  "session_id": "51b22c2f-c37f-4415-80f3-d77f3b21dced",
+  "cost_usd": 0.011766700000000001,
+  "num_turns": 2,
+  "seconds": 6.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q27",
+  "level": "L6",
+  "question": "How many customers bought from us in 2025?",
+  "model": "sonnet"
+}

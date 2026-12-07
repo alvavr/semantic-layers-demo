@@ -1,0 +1,22 @@
+{
+  "answer": "**Fins & Leashes grew the fastest: +7.4% in net sales**, from €1.44M in 2024 to €1.55M in 2025.\n\nIt is almost a tie with **Boardshorts, also +7.4%** (€0.98M to €1.05M), only about 0.05 percentage points behind. All product lines grew, and the slowest was Shortboards at +5.3%.\n\n*Basis: net sales after discounts, full calendar years 2025 and 2024, all countries and channels.*",
+  "session_id": "d87b77ff-0a7c-42a3-b2f3-a7600b565e49",
+  "cost_usd": 0.031852,
+  "num_turns": 3,
+  "seconds": 9.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List Cube views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\",\"sales_view.net_sales_prior_year\",\"sales_view.net_sales_yoy_growth\",\"sales_view.units\"],\"dimensions\":[\"sales_view.product_line\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"granularity\":\"year\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}],\"order\":{\"sales_view.net_sales_yoy_growth\":\"desc\"}}'\n./cube query '{\"measures\":[\"sales_view.net_sales\",\"sales_view.units\"],\"dimensions\":[\"sales_view.product_line\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"granularity\":\"year\",\"dateRange\":[\"2024-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 vs 2024 sales by product line"
+    }
+  ],
+  "id": "q16",
+  "level": "L4",
+  "question": "Which product line grew the fastest in 2025 compared with 2024?",
+  "model": "sonnet"
+}

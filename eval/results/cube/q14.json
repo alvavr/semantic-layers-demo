@@ -1,0 +1,22 @@
+{
+  "answer": "Brazil reached **97.8% of budget** in 2025, falling about €27,000 short.\n\n- **Actual net sales:** €1,218,407\n- **Budget:** €1,245,449\n- **Filters:** Country = Brazil, January–December 2025",
+  "session_id": "acf8826b-6575-4901-9a19-847e21d7c503",
+  "cost_usd": 0.015600600000000001,
+  "num_turns": 3,
+  "seconds": 6.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"budget_view.budget_attainment\",\"budget_view.net_sales\",\"budget_view.budget\"],\"filters\":[{\"member\":\"budget_view.country\",\"operator\":\"equals\",\"values\":[\"Brazil\"]}],\"timeDimensions\":[{\"dimension\":\"budget_view.month\",\"granularity\":\"year\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query Brazil 2025 budget attainment"
+    }
+  ],
+  "id": "q14",
+  "level": "L4",
+  "question": "What was Brazil's budget attainment in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,22 @@
+{
+  "answer": "Total net sales in 2025 were **€15,297,534.74** (after discounts).\n\nPeriod: 1 January to 31 December 2025. No filters, so this covers all countries, channels and products.",
+  "session_id": "4fbb0625-f8e1-4e17-b1d6-6a694c0f8ec2",
+  "cost_usd": 0.0141182,
+  "num_turns": 3,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views, measures, dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query total 2025 net sales"
+    }
+  ],
+  "id": "q02",
+  "level": "L1",
+  "question": "What were our total net sales in 2025?",
+  "model": "sonnet"
+}

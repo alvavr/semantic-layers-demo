@@ -1,0 +1,22 @@
+{
+  "answer": "We sold **17,581 surfboards** in 2025.\n\n| Product line | Units |\n|---|---|\n| Softtops | 8,272 |\n| Shortboards | 6,933 |\n| Longboards | 2,376 |\n\nThis covers January to December 2025, all countries and all channels. Wholesale units are sell-in to surf shops, not sales to end customers. Fins, leashes, traction and wax are not counted.",
+  "session_id": "e2c8e33e-5093-42fb-b1a9-50fbe5ef40f8",
+  "cost_usd": 0.016298600000000003,
+  "num_turns": 3,
+  "seconds": 6.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List Cube views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.units\"],\"dimensions\":[\"sales_view.product_line\"],\"filters\":[{\"member\":\"sales_view.is_surfboard\",\"operator\":\"equals\",\"values\":[\"true\"]}],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 surfboard units by product line"
+    }
+  ],
+  "id": "q12",
+  "level": "L3",
+  "question": "How many surfboards did we sell in 2025?",
+  "model": "sonnet"
+}

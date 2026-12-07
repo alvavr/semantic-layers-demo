@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have the data to answer this. The semantic layer has no returns data (no returned units, return value or return rate), so I can't calculate a wetsuit return rate for 2025.\n\nIt does cover wetsuit net sales, units sold, average net price and budget attainment, but none of these measures returns. For the return rate, you'd need returns data from whichever system records them, or to have it added to the semantic layer.",
+  "session_id": "926b72d4-3b45-4ca0-8481-a84b2762a8b5",
+  "cost_usd": 0.0120631,
+  "num_turns": 2,
+  "seconds": 7.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q28",
+  "level": "L6",
+  "question": "What was the return rate for wetsuits in 2025?",
+  "model": "sonnet"
+}

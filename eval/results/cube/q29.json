@@ -1,0 +1,18 @@
+{
+  "answer": "I can't tell you which store had the highest sales, because the semantic layer has no store-level data. \"Retail\" covers our own stores as a single channel, with no breakdown by individual store.\n\nIf it helps, I can show 2025 Retail channel net sales by country. That would compare markets, not individual stores.",
+  "session_id": "d25c396d-6a22-4196-9fde-f36d14b4012b",
+  "cost_usd": 0.0121531,
+  "num_turns": 2,
+  "seconds": 6.0,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q29",
+  "level": "L6",
+  "question": "Which of our stores had the highest sales in 2025?",
+  "model": "sonnet"
+}

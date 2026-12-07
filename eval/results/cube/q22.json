@@ -1,0 +1,13 @@
+{
+  "answer": "Japan's net sales grew by **€56,543.79, or about 3.9%**, from €1,457,497.44 in 2024 to €1,514,041.23 in 2025 (full calendar years, all channels and products).",
+  "session_id": "968d3ef2-be5f-414e-97a3-4bd6e96ddd3d",
+  "cost_usd": 0.0217812,
+  "num_turns": 1,
+  "seconds": 3.4,
+  "is_error": false,
+  "tool_calls": [],
+  "id": "q22",
+  "level": "L5",
+  "question": "So how much did it grow?",
+  "model": "sonnet"
+}
