@@ -1,0 +1,26 @@
+{
+  "answer": "We have 8 product lines in two categories:\n\n- **Hardgoods:** Fins & Leashes, Longboards, Shortboards, Softtops, Traction & Wax\n- **Softgoods:** Apparel, Boardshorts, Wetsuits\n\nThis list covers product lines with recorded sales, across all periods and with no filters.",
+  "session_id": "2085fed7-8dbb-4dc8-95eb-551e809b245a",
+  "cost_usd": 0.0118055,
+  "num_turns": 4,
+  "seconds": 18.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics and dimensions"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list dimensions --metrics budget",
+      "description": "List dimensions for sales and budget"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by product_line__category,product_line__product_line_name --order product_line__category,product_line__product_line_name",
+      "description": "List product lines with their categories"
+    }
+  ],
+  "id": "q04",
+  "level": "L1",
+  "question": "Which product lines do we have?",
+  "model": "sonnet"
+}

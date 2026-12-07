@@ -1,0 +1,18 @@
+{
+  "answer": "**The United States reached 99.53% of its wetsuit budget in 2025**, just short of target. Net sales were 653,970.83 against a budget of 657,064.99, a gap of 3,094.16.\n\nFilters: country = United States, product line = Wetsuits, calendar year 2025.",
+  "session_id": "1b31bea3-1688-4d61-88c9-c70cfd755a6d",
+  "cost_usd": 0.022736,
+  "num_turns": 2,
+  "seconds": 11.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list dimensions --metrics budget_attainment; ./mf query --metrics net_sales,budget,budget_attainment --group-by market__country,product_line__product_line_name --where \"{{ Dimension('product_line__product_line_name') }} = 'Wetsuits'\" --where \"{{ Dimension('market__country') }} = 'United States'\" --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 4",
+      "description": "Query US 2025 wetsuit budget attainment"
+    }
+  ],
+  "id": "q24",
+  "level": "L5",
+  "question": "What was its budget attainment for wetsuits that year?",
+  "model": "sonnet"
+}

@@ -1,0 +1,22 @@
+{
+  "answer": "**DTC net sales in Europe in 2025 were 3,042,295.45.**\n\nFilters: `dtc_net_sales` metric, region = Europe, calendar year 2025 (January to December, by `metric_time`). The output doesn't state a currency.",
+  "session_id": "7debc680-dfb0-4887-bc82-9fa4b3aef8e7",
+  "cost_usd": 0.0080537,
+  "num_turns": 3,
+  "seconds": 11.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics dtc_net_sales --group-by market__region --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 2",
+      "description": "Query 2025 DTC net sales by region"
+    }
+  ],
+  "id": "q10",
+  "level": "L3",
+  "question": "What were our DTC sales in Europe in 2025?",
+  "model": "sonnet"
+}

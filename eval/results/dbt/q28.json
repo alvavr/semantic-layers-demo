@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer has no return rate or returns metric, so I can't calculate a return rate for wetsuits in 2025 or any other period.\n\nThe 11 available metrics cover net sales (including direct-to-consumer, ecommerce, sell-in, prior year and year-over-year growth), ecommerce share, average net price, units, budget and budget attainment. None of these measures returns.",
+  "session_id": "e581d617-e9f1-4dac-93d3-8f0d893386f7",
+  "cost_usd": 0.0061474,
+  "num_turns": 2,
+  "seconds": 10.1,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    }
+  ],
+  "id": "q28",
+  "level": "L6",
+  "question": "What was the return rate for wetsuits in 2025?",
+  "model": "sonnet"
+}

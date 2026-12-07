@@ -1,0 +1,26 @@
+{
+  "answer": "**Fins & Leashes grew the fastest in 2025, with net sales up 7.43% on 2024** (1,442,596 to 1,549,711).\n\nBoardshorts was a very close second at 7.38% (979,504 to 1,051,771).\n\nIn absolute terms, Wetsuits and Shortboards each added the most, about 188K (Wetsuits slightly ahead).\n\n*Basis: net sales for calendar year 2025 vs. 2024, by product line, across all countries and channels.*",
+  "session_id": "db37af1f-e60c-4d95-a980-2db0da4db5e1",
+  "cost_usd": 0.019845,
+  "num_turns": 4,
+  "seconds": 15.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales_yoy_growth",
+      "description": "List dimensions for YoY growth"
+    },
+    {
+      "command": "./mf query --metrics net_sales,net_sales_prior_year,net_sales_yoy_growth --group-by metric_time__year,product_line__product_line_name --order metric_time__year --decimals 4",
+      "description": "Query yearly net sales and growth by product line"
+    }
+  ],
+  "id": "q16",
+  "level": "L4",
+  "question": "Which product line grew the fastest in 2025 compared with 2024?",
+  "model": "sonnet"
+}

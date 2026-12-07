@@ -1,0 +1,22 @@
+{
+  "answer": "**Net sales by region, 2025** (calendar year, all channels and products):\n\n| Region | Net sales | Share |\n|---|---:|---:|\n| Asia-Pacific | 4,860,926.03 | 31.8% |\n| Europe | 4,504,941.61 | 29.4% |\n| North America | 3,202,663.95 | 20.9% |\n| Latin America | 2,729,003.15 | 17.8% |\n| **Total** | **15,297,534.74** | **100%** |\n\nI calculated the shares and total from the regional figures.",
+  "session_id": "cbf52152-deb0-4611-9c67-0e76c0af38b4",
+  "cost_usd": 0.0094085,
+  "num_turns": 3,
+  "seconds": 11.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by market__region --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -net_sales --decimals 2",
+      "description": "Query 2025 net sales by region"
+    }
+  ],
+  "id": "q05",
+  "level": "L2",
+  "question": "Show me net sales by region in 2025.",
+  "model": "sonnet"
+}
