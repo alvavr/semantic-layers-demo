@@ -1,0 +1,22 @@
+# Las vistas son la interfaz pública que ve el agente; los cubos quedan como detalle de implementación.
+views:
+  - name: sales_view
+    description: Swell Co. sales (net sales in EUR, units) with market, product and channel attributes.
+    cubes:
+      - join_path: sales
+        includes: "*"
+        excludes: [sale_key]
+      - join_path: sales.markets
+        includes: [country, region, hemisphere]
+      - join_path: sales.products
+        includes: [product_name, product_line, category, is_surfboard]
+      - join_path: sales.channels
+        includes: [channel, channel_group]
+
+  - name: budget_view
+    description: Actual net sales versus budget (EUR) by month, country/region and product line.
+    cubes:
+      - join_path: sales_vs_budget
+        includes: [month, product_line, budget, net_sales, budget_attainment]
+      - join_path: sales_vs_budget.markets
+        includes: [country, region, hemisphere]

@@ -25,6 +25,7 @@ EVAL = ROOT / "eval"
 LAYERS = {
     # capa: (herramientas permitidas, config MCP opcional)
     "dbt": (["Bash(./mf:*)"], None),
+    "cube": (["Bash(./cube:*)"], None),
 }
 
 

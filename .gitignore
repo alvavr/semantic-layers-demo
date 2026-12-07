@@ -10,3 +10,5 @@ data/tmp/
 dbt/target/
 dbt/logs/
 dbt/.user.yml
+# Cube
+cube/.env

@@ -1,0 +1,22 @@
+cubes:
+  - name: markets
+    sql: "SELECT * FROM read_parquet('/data/parquet/dim_market.parquet')"
+    description: Countries where Swell Co. sells, with their region and hemisphere.
+    dimensions:
+      - name: country_code
+        sql: country_code
+        type: string
+        primary_key: true
+        public: true
+      - name: country
+        sql: country
+        type: string
+        description: Country name, e.g. 'Spain', 'United States', 'Australia'.
+      - name: region
+        sql: region
+        type: string
+        description: "One of: Europe, North America, Latin America, Asia-Pacific."
+      - name: hemisphere
+        sql: hemisphere
+        type: string
+        description: Northern or Southern. Seasons are reversed in the south.

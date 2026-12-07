@@ -1,0 +1,45 @@
+# Ventas y presupuesto tienen granularidades distintas (SKU frente a línea de producto). Cube no combina dos tablas
+# de hechos sin una ruta de join, así que este cubo las agrega primero al nivel común: mes × país × línea.
+cubes:
+  - name: sales_vs_budget
+    sql: >
+      WITH s AS (
+        SELECT f.month, f.country_code, p.product_line, sum(f.net_sales) AS net_sales
+        FROM read_parquet('/data/parquet/fct_sales.parquet') f JOIN read_parquet('/data/parquet/dim_product.parquet') p USING (sku)
+        GROUP BY ALL
+      )
+      SELECT b.month, b.country_code, b.product_line, b.budget_net_sales, coalesce(s.net_sales, 0) AS net_sales
+      FROM read_parquet('/data/parquet/fct_budget.parquet') b
+      LEFT JOIN s USING (month, country_code, product_line)
+    description: >
+      Net sales compared with the budget, by month, country and product line (the budget is not available by
+      product/SKU or channel). Budget data covers 2021 to 2026.
+    joins:
+      - name: markets
+        sql: "{CUBE}.country_code = {markets.country_code}"
+        relationship: many_to_one
+    dimensions:
+      - name: row_key
+        sql: "{CUBE}.month || '|' || {CUBE}.country_code || '|' || {CUBE}.product_line"
+        type: string
+        primary_key: true
+      - name: month
+        sql: month
+        type: time
+      - name: product_line
+        sql: product_line
+        type: string
+        description: Product line (e.g. Wetsuits, Shortboards). The budget is set at this level.
+    measures:
+      - name: budget
+        sql: budget_net_sales
+        type: sum
+        description: Budgeted net sales in EUR.
+      - name: net_sales
+        sql: net_sales
+        type: sum
+        description: Actual net sales in EUR, at the same level as the budget.
+      - name: budget_attainment
+        sql: "{net_sales} / NULLIF({budget}, 0)"
+        type: number
+        description: Net sales divided by budget (1.0 = 100% of budget achieved).
