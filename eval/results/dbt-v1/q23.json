@@ -1,0 +1,30 @@
+{
+  "answer": "**The United States sold the most wetsuits in 2025, with net sales of 653,970.83.** Australia was second with 537,314.89, and Japan third with 303,265.16.\n\n**Period and filters:** calendar year 2025, all channels. There is no wetsuit category in the semantic layer, so I counted these four products as wetsuits based on their names: Fullsuit 3/2, Fullsuit 4/3, Hooded 5/4 and Springsuit 2mm.",
+  "session_id": "1b2eb399-ab75-4110-b87e-79a5e4313add",
+  "cost_usd": 0.024078299999999997,
+  "num_turns": 5,
+  "seconds": 25.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics and dimensions"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list dimension-values --metrics net_sales --dimension product_line__category",
+      "description": "List net sales dimensions and category values"
+    },
+    {
+      "command": "./mf list dimension-values --metrics net_sales --dimension product__product_name; ./mf query --metrics net_sales --group-by product__product_name,product_line__category",
+      "description": "List product names and their categories"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by market__country --where \"{{ Dimension('product__product_name') }} IN ('Fullsuit 3/2','Fullsuit 4/3','Hooded 5/4','Springsuit 2mm') AND {{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -net_sales --decimals 2",
+      "description": "Query 2025 wetsuit net sales by country"
+    }
+  ],
+  "id": "q23",
+  "level": "L5",
+  "question": "Which country sold the most wetsuits in 2025, by net sales?",
+  "model": "sonnet"
+}

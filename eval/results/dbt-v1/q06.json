@@ -1,0 +1,26 @@
+{
+  "answer": "**Top 3 products by net sales, 2025:**\n\n| Rank | Product | Net sales |\n|---|---|---|\n| 1 | Shortboard Pro 6'0 | 1,751,431.80 |\n| 2 | Fish 5'8 | 1,315,024.43 |\n| 3 | Fullsuit 3/2 | 1,126,932.49 |\n\nPeriod: calendar year 2025, with no other filters (all countries and channels).",
+  "session_id": "7e6cbf10-b45c-48f5-9991-cd315c6b15c6",
+  "cost_usd": 0.014328299999999999,
+  "num_turns": 4,
+  "seconds": 15.2,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales",
+      "description": "List dimensions for net sales"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by product__product_name --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -net_sales --limit 3 --decimals 2",
+      "description": "Query top 3 products by 2025 net sales"
+    }
+  ],
+  "id": "q06",
+  "level": "L2",
+  "question": "What were our top 3 products by net sales in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,23 @@
+{
+  "answer": "Australia's net sales in the 2024/25 summer season were **801,310.30**.\n\n- **Period:** December 2024 to February 2025, as defined by the semantic layer's `summer_season` dimension.\n- **Filters:** country = Australia, metric = `net_sales`, all channels and products.\n- **By month:** December 254,476.47, January 275,222.32 and February 271,611.51.",
+  "session_id": "db7d28f9-5bc4-48e2-aee8-a5cf1953a2c1",
+  "cost_usd": 0.0215573,
+  "num_turns": 4,
+  "seconds": 20.1,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list metrics --help | head -30; grep -rniE \"season|summer\" --include=*.yml --include=*.yaml --include=*.sql --include=*.md . 2>/dev/null | head -30"
+    },
+    {
+      "command": "./mf list dimension-values --metrics net_sales --dimension sale__summer_season\n./mf query --metrics net_sales --group-by sale__summer_season,metric_time__month --where \"{{ Dimension('market__country') }} = 'Australia'\" --order metric_time__month --decimals 2"
+    }
+  ],
+  "id": "q19",
+  "level": "L4",
+  "question": "What were Australia's net sales in the 2024/25 summer season?",
+  "model": "sonnet"
+}

@@ -1,0 +1,9 @@
+name: swellco
+version: "1.0.0"
+profile: swellco
+model-paths: ["models"]
+
+models:
+  swellco:
+    marts:
+      +materialized: table

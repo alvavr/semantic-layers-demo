@@ -1,0 +1,144 @@
+version: 2
+
+# Capa semántica de Swell Co. (MetricFlow).
+# Las entidades son las claves que unen los modelos: MetricFlow genera los joins a partir de ellas.
+
+semantic_models:
+  - name: sales
+    description: >
+      Monthly sales of Swell Co. by country, product (SKU) and channel, from January 2021 to November 2026.
+      Amounts are net sales in EUR (after discounts). There is NO cost, margin, profit, customer, store,
+      returns or manufacturing data in this layer.
+    model: ref('fct_sales')
+    defaults:
+      agg_time_dimension: sales_month
+    entities:
+      - name: sale
+        type: primary
+        expr: sale_id
+      - name: market
+        type: foreign
+        expr: country_code
+      - name: product
+        type: foreign
+        expr: sku
+      - name: channel
+        type: foreign
+        expr: channel
+      - name: product_line
+        type: foreign
+        expr: product_line
+    dimensions:
+      - name: sales_month
+        expr: month
+        type: time
+        type_params:
+          time_granularity: month
+      - name: summer_season
+        type: categorical
+        description: >
+          Summer season, which depends on the hemisphere. Northern hemisphere: June to August, labeled by year
+          (e.g. '2025'). Southern hemisphere: December to February, labeled across years
+          (e.g. '2024/25' = December 2024 to February 2025). Empty outside summer.
+    measures:
+      - name: net_sales
+        description: Net sales in EUR, after discounts.
+        agg: sum
+      - name: units
+        description: Units sold.
+        agg: sum
+
+  - name: budget
+    description: >
+      Monthly net sales budget in EUR by country and product line (not by SKU or channel), 2021 to 2026.
+    model: ref('fct_budget')
+    defaults:
+      agg_time_dimension: budget_month
+    entities:
+      - name: budget_entry
+        type: primary
+        expr: budget_id
+      - name: market
+        type: foreign
+        expr: country_code
+      - name: product_line
+        type: foreign
+        expr: product_line
+    dimensions:
+      - name: budget_month
+        expr: month
+        type: time
+        type_params:
+          time_granularity: month
+    measures:
+      - name: budget_net_sales
+        description: Budgeted net sales in EUR.
+        agg: sum
+
+  - name: markets
+    description: Countries where Swell Co. sells, with their region and hemisphere.
+    model: ref('dim_market')
+    entities:
+      - name: market
+        type: primary
+        expr: country_code
+    dimensions:
+      - name: country
+        type: categorical
+        description: Country name, e.g. 'Spain', 'United States', 'Australia'.
+      - name: region
+        type: categorical
+        description: "One of: Europe, North America, Latin America, Asia-Pacific."
+      - name: hemisphere
+        type: categorical
+        description: Northern or Southern. Seasons are reversed in the south.
+
+  - name: products
+    description: Products (SKUs) sold by Swell Co.
+    model: ref('dim_product')
+    entities:
+      - name: product
+        type: primary
+        expr: sku
+    dimensions:
+      - name: product_name
+        type: categorical
+        description: Product name, e.g. "Shortboard Pro 6'0", 'Fullsuit 4/3'.
+      - name: is_surfboard
+        type: categorical
+        description: >
+          True for surfboards: the Shortboards, Longboards and Softtops product lines. Fins, leashes,
+          traction pads and wax are hardgoods but NOT surfboards.
+
+  - name: product_lines
+    description: Product lines and their category.
+    model: ref('dim_product_line')
+    entities:
+      - name: product_line
+        type: primary
+        expr: product_line
+    dimensions:
+      - name: product_line_name
+        type: categorical
+        expr: product_line
+        description: >
+          Product line: Shortboards, Longboards, Softtops, Fins & Leashes, Traction & Wax (hardgoods);
+          Wetsuits, Boardshorts, Apparel (softgoods). The budget is set at this level.
+      - name: category
+        type: categorical
+        description: >
+          Hardgoods (surfboards, fins, leashes, traction and wax) or Softgoods (wetsuits, boardshorts, apparel).
+
+  - name: channels
+    description: Sales channels.
+    model: ref('dim_channel')
+    entities:
+      - name: channel
+        type: primary
+        expr: channel
+    dimensions:
+      - name: channel_group
+        type: categorical
+        description: >
+          'DTC' (direct-to-consumer: Retail stores and E-commerce) or 'Sell-in' (Wholesale to independent surf shops).
+          Note: 'Retail' is a channel, not a store; there is no store-level data.

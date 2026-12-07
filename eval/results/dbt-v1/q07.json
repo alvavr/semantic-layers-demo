@@ -1,0 +1,22 @@
+{
+  "answer": "**July 2025** had the highest net sales, at **1,377,870.60**. August was close behind at 1,370,225.71.\n\nPeriod: January to December 2025, by month. No other filters, so this covers all markets, channels and products.",
+  "session_id": "4a47ee3c-28c3-4826-a899-e7c62d45e35b",
+  "cost_usd": 0.01187,
+  "num_turns": 3,
+  "seconds": 11.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by metric_time__month --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -net_sales --decimals 2",
+      "description": "Query 2025 net sales by month"
+    }
+  ],
+  "id": "q07",
+  "level": "L2",
+  "question": "Which month of 2025 had the highest net sales?",
+  "model": "sonnet"
+}

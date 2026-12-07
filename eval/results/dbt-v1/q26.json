@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer has no manufacturing or production metric, so I can't tell you how many surfboards we made in 2025.\n\nIts metrics cover sales, budget, price and units. I haven't used `units` as a stand-in, because units sold aren't the same as units manufactured. If surfboards sold in 2025 would help, I can pull that. For production figures, you'd need a manufacturing or operations source.",
+  "session_id": "bd538cbb-3bfc-4f45-946d-ad4b63668c72",
+  "cost_usd": 0.0091724,
+  "num_turns": 2,
+  "seconds": 9.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    }
+  ],
+  "id": "q26",
+  "level": "L6",
+  "question": "How many surfboards did we manufacture in 2025?",
+  "model": "sonnet"
+}

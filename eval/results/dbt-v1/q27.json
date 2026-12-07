@@ -1,0 +1,22 @@
+{
+  "answer": "I don't have that data. The semantic layer has no customer count metric and no customer dimension, so I can't tell how many customers bought from Swell Co. in 2025.\n\nIt covers net sales (including direct-to-consumer, e-commerce and sell-in), units, average net price and budget. These can be broken down by time, market, channel group and product, but none of them counts customers.\n\nTo answer this, customer or order-level data with a customer identifier would need to be added to the semantic layer.",
+  "session_id": "37bd406e-4d12-46e1-be57-238b7adcb3ec",
+  "cost_usd": 0.0122034,
+  "num_turns": 3,
+  "seconds": 16.1,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list dimensions --metrics units",
+      "description": "List dimensions for sales and units"
+    }
+  ],
+  "id": "q27",
+  "level": "L6",
+  "question": "How many customers bought from us in 2025?",
+  "model": "sonnet"
+}

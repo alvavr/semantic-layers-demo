@@ -6,3 +6,7 @@ __pycache__/
 data/swellco.duckdb
 data/swellco.duckdb.wal
 data/tmp/
+# dbt
+dbt/target/
+dbt/logs/
+dbt/.user.yml

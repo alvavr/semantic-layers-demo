@@ -1,0 +1,22 @@
+{
+  "answer": "Brazil's budget attainment in 2025 was **97.8%**: net sales of 1,218,406.76 against a budget of 1,245,449.20, a shortfall of about 27,042.\n\nPeriod and filters: calendar year 2025 (January–December), country = Brazil, all product categories.",
+  "session_id": "bfbfc571-1e51-4c21-9a8a-57d0360a0140",
+  "cost_usd": 0.014796199999999999,
+  "num_turns": 3,
+  "seconds": 15.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics budget_attainment,budget,net_sales --group-by metric_time__year,market__country --where \"{{ Dimension('market__country') }} = 'Brazil'\" --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 4; ./mf query --metrics budget,net_sales --group-by metric_time__month --where \"{{ Dimension('market__country') }} = 'Brazil'\" --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order metric_time__month --decimals 2",
+      "description": "Query Brazil 2025 budget attainment, with monthly coverage check"
+    }
+  ],
+  "id": "q14",
+  "level": "L4",
+  "question": "What was Brazil's budget attainment in 2025?",
+  "model": "sonnet"
+}

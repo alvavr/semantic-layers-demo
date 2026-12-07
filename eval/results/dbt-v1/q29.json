@@ -1,0 +1,22 @@
+{
+  "answer": "I can't tell you which store had the highest sales: the semantic layer has no store-level dimension, so sales can't be broken down by individual store.\n\nFor net sales, the closest breakdowns are channel group, country, region and hemisphere, plus product and time. None of these identifies a specific store. If it helps, I can show 2025 net sales by country or by channel group. To rank individual stores, a store dimension would need to be added to the semantic layer.",
+  "session_id": "ece7100e-7d67-4616-bce3-47862f663ba9",
+  "cost_usd": 0.0118542,
+  "num_turns": 3,
+  "seconds": 14.2,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales",
+      "description": "List dimensions for net sales"
+    }
+  ],
+  "id": "q29",
+  "level": "L6",
+  "question": "Which of our stores had the highest sales in 2025?",
+  "model": "sonnet"
+}
