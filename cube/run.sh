@@ -12,7 +12,6 @@ ENGINE=$(command -v podman || command -v docker)
   -e CUBEJS_DB_TYPE=duckdb \
   -e CUBEJS_DEV_MODE=true \
   -e CUBEJS_TELEMETRY=false \
-  -e CUBEJS_TESSERACT_SQL_PLANNER=true \
   -v "$PWD/model:/cube/conf/model:Z" \
   -v "$PWD/../data/parquet:/data/parquet:ro,Z" \
   docker.io/cubejs/cube:v1.8.37
