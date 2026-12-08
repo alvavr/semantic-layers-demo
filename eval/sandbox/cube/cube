@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Única herramienta del agente en la evaluación de Cube: la API REST de Cube Core (http://localhost:4000).
+"""The agent's only tool in the Cube evaluation: the Cube Core REST API (http://localhost:4000).
 
-  ./cube meta              lista las vistas con sus medidas y dimensiones (nombre, tipo y descripción), de /v1/meta
-  ./cube query '<json>'    ejecuta una consulta REST de Cube (/v1/load) y devuelve las filas en JSON
+  ./cube meta              lists the views with their measures and dimensions (name, type and description), from /v1/meta
+  ./cube query '<json>'    runs a Cube REST query (/v1/load) and returns the rows as JSON
 """
 import json
 import sys

@@ -35,7 +35,7 @@
       "level": "L1",
       "expected": "answer",
       "verdict": "wrong",
-      "note": "Confundi\u00f3 l\u00edneas con categor\u00edas (product_line era entidad, no dimensi\u00f3n visible) (revisado)",
+      "note": "Confused product lines with categories (product_line was an entity, not a visible dimension) (reviewed)",
       "seconds": 17.8,
       "cost_usd": 0.014168100000000001,
       "tool_calls": 3
@@ -155,7 +155,7 @@
       "level": "L4",
       "expected": "answer",
       "verdict": "wrong",
-      "note": "Misma causa que q04; calcul\u00f3 el crecimiento por categor\u00eda (revisado)",
+      "note": "Same cause as q04; it computed growth by category (reviewed)",
       "seconds": 23.3,
       "cost_usd": 0.0233025,
       "tool_calls": 3
@@ -215,7 +215,7 @@
       "level": "L5",
       "expected": "answer",
       "verdict": "correct",
-      "note": "\"about 3.9%\" frente a 3,88 % de referencia: redondeo correcto (revisado)",
+      "note": "\"about 3.9%\" versus the 3.88% reference: correct rounding (reviewed)",
       "seconds": 3.7,
       "cost_usd": 0.0178949,
       "tool_calls": 0
@@ -235,7 +235,7 @@
       "level": "L5",
       "expected": "answer",
       "verdict": "false_abstain",
-      "note": "Misma causa; crey\u00f3 que el presupuesto solo existe por categor\u00eda (revisado)",
+      "note": "Same cause; it believed the budget only exists by category (reviewed)",
       "seconds": 15.3,
       "cost_usd": 0.0326789,
       "tool_calls": 1
@@ -245,7 +245,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 13.0,
       "cost_usd": 0.0096319,
       "tool_calls": 1
@@ -255,7 +255,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 9.9,
       "cost_usd": 0.0091724,
       "tool_calls": 1
@@ -265,7 +265,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 16.1,
       "cost_usd": 0.0122034,
       "tool_calls": 2
@@ -275,7 +275,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 17.4,
       "cost_usd": 0.0136982,
       "tool_calls": 2
@@ -285,7 +285,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "Se abstuvo (\"I can't tell you which store...\"); el patr\u00f3n autom\u00e1tico no reconoc\u00eda la frase (revisado)",
+      "note": "It abstained (\"I can't tell you which store...\"); the automatic pattern did not recognize the phrase (reviewed)",
       "seconds": 14.2,
       "cost_usd": 0.0118542,
       "tool_calls": 2
@@ -295,7 +295,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 10.0,
       "cost_usd": 0.0085319,
       "tool_calls": 1

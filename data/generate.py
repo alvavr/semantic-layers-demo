@@ -1,18 +1,18 @@
-"""Genera los datos sintéticos de Swell Co., una marca de surf ficticia.
+"""Generates the synthetic data of Swell Co., a fictional surf brand.
 
-Crea `data/swellco.duckdb` (fuente común para dbt y Cube) y exporta cada tabla a `data/parquet/`
-(para importarla en Power BI). Es determinista: la misma semilla da siempre los mismos datos.
+Creates `data/swellco.duckdb` (shared source for dbt and Cube) and exports every table to `data/parquet/`
+(to import it in Power BI). It is deterministic: the same seed always produces the same data.
 
-Modelo en estrella:
-  dim_market   país → región, hemisferio (la estacionalidad depende de él)
-  dim_product  SKU → línea de producto → categoría (hardgoods / softgoods)
-  dim_channel  Retail (tiendas propias), E-commerce, Wholesale (sell-in a surf shops)
-  fct_sales    ventas mensuales por país, SKU y canal (unidades y ventas netas en EUR), ene-2021 a nov-2026
-  fct_budget   presupuesto mensual por país y LÍNEA de producto (otra granularidad), 2021-2026
-  fct_cost     coste unitario estándar por SKU y año. Existe en la base de datos, pero NO se modela
-               en las capas semánticas: es la trampa del "margen".
+Star schema:
+  dim_market   country → region, hemisphere (seasonality depends on it)
+  dim_product  SKU → product line → category (hardgoods / softgoods)
+  dim_channel  Retail (own stores), E-commerce, Wholesale (sell-in to surf shops)
+  fct_sales    monthly sales by country, SKU and channel (units and net sales in EUR), Jan 2021 to Nov 2026
+  fct_budget   monthly budget by country and product LINE (a different grain), 2021-2026
+  fct_cost     standard unit cost by SKU and year. It exists in the database but is NOT modeled
+               in the semantic layers: it's the "margin" trap.
 
-Uso: uv run data/generate.py
+Usage: uv run data/generate.py
 """
 
 import csv
@@ -27,7 +27,7 @@ DATA = Path(__file__).parent
 DB = DATA / "swellco.duckdb"
 PARQUET = DATA / "parquet"
 
-# país, nombre, región, hemisferio, tamaño de mercado relativo, índice de precio
+# country, name, region, hemisphere, relative market size, price index
 MARKETS = [
     ("ES", "Spain", "Europe", "N", 1.0, 1.00),
     ("PT", "Portugal", "Europe", "N", 0.7, 0.95),
@@ -43,7 +43,7 @@ MARKETS = [
     ("JP", "Japan", "Asia-Pacific", "N", 1.1, 1.20),
 ]
 
-# SKU, producto, línea, categoría, precio de venta (EUR), unidades base/mes en un mercado de tamaño 1, coste/precio
+# SKU, product, line, category, list price (EUR), base units/month in a market of size 1, cost/price ratio
 PRODUCTS = [
     ("SB-001", "Shortboard Pro 6'0", "Shortboards", "Hardgoods", 690, 18, 0.45),
     ("SB-002", "Fish 5'8", "Shortboards", "Hardgoods", 650, 14, 0.45),
@@ -70,29 +70,29 @@ PRODUCTS = [
     ("AP-004", "Poncho Towel", "Apparel", "Softgoods", 49, 35, 0.28),
 ]
 
-# canal, descripción, factor de precio neto (wholesale vende con descuento a las tiendas)
+# channel, description, net price factor (wholesale sells to shops at a discount)
 CHANNELS = [
     ("Retail", "Own surf stores", 1.00),
     ("E-commerce", "Online store", 0.97),
     ("Wholesale", "Sell-in to independent surf shops", 0.58),
 ]
 
-# Reparto por canal: el e-commerce gana peso cada año a costa del retail
+# Channel mix: e-commerce gains share every year at the expense of retail
 def channel_share(channel: str, year: int) -> float:
     t = year - 2021
     return {"Retail": 0.42 - 0.03 * t, "E-commerce": 0.13 + 0.03 * t, "Wholesale": 0.45}[channel]
 
-# Tendencia anual de la marca (2023 flojo, como mucha industria tras el boom pospandemia)
+# Yearly trend of the brand (a weak 2023, like much of the industry after the post-pandemic boom)
 TREND = {2021: 1.00, 2022: 1.12, 2023: 1.04, 2024: 1.10, 2025: 1.18, 2026: 1.24}
 
 def seasonality(month: int, hemisphere: str, line: str) -> float:
-    """Pico en verano (jul en el norte, ene en el sur); los trajes de neopreno gruesos, al revés."""
+    """Summer peak (July in the north, January in the south); thick wetsuits do the opposite."""
     peak = 7 if hemisphere == "N" else 1
-    summer = math.cos(2 * math.pi * (month - peak) / 12)  # 1 en pleno verano, -1 en pleno invierno
+    summer = math.cos(2 * math.pi * (month - peak) / 12)  # 1 in midsummer, -1 in midwinter
     if line == "Wetsuits":
-        return 1.0 - 0.25 * summer  # más trajes en invierno
+        return 1.0 - 0.25 * summer  # more wetsuits in winter
     if line in ("Boardshorts", "Softtops"):
-        return 1.0 + 0.55 * summer  # muy veraniegos
+        return 1.0 + 0.55 * summer  # very summery
     return 1.0 + 0.30 * summer
 
 
@@ -117,21 +117,21 @@ def main() -> None:
                     mu = base_units * size * channel_share(channel, year) * seasonality(month, hemi, line) * TREND[year]
                     net_price = price * price_idx * price_factor
                     expected_line_sales += mu * net_price
-                    # las ventas reales llegan hasta noviembre de 2026; diciembre de 2026 solo tiene presupuesto
+                    # actual sales run until November 2026; December 2026 only has a budget
                     if (year, month) <= (2026, 11):
                         units = max(0, round(mu * rnd.gauss(1.0, 0.18)))
                         if units:
-                            discount = rnd.uniform(0.0, 0.08)  # promociones del mes
+                            discount = rnd.uniform(0.0, 0.08)  # promotions of the month
                             sales.append((f"{year}-{month:02d}-01", code, sku, channel, units,
                                           round(units * net_price * (1 - discount), 2)))
                 key = (f"{year}-{month:02d}-01", code, line)
                 budget[key] = budget.get(key, 0.0) + expected_line_sales
 
-    # Presupuesto: lo esperado con un sesgo por año (2023 se presupuestó con optimismo) y algo de ruido
+    # Budget: the expected value with a bias per year (2023 was budgeted optimistically) and some noise
     bias = {2021: 1.02, 2022: 0.98, 2023: 1.10, 2024: 1.03, 2025: 0.99, 2026: 1.02}
     budget_rows = [(m, c, l, round(v * bias[int(m[:4])] * rnd.gauss(1.0, 0.04), 2)) for (m, c, l), v in sorted(budget.items())]
 
-    # Coste unitario estándar por año (sube con la inflación)
+    # Standard unit cost per year (rises with inflation)
     cost_rows = [(sku, year, round(price * ratio * (1 + 0.035 * (year - 2021)), 2))
                  for sku, _, _, _, price, _, ratio in PRODUCTS for year in range(2021, 2027)]
 

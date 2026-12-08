@@ -1,5 +1,5 @@
-# Perfil local: lee y escribe en la base de datos DuckDB generada por data/generate.py.
-# dbt crea sus modelos en el esquema "marts", sin tocar las tablas originales (esquema "main").
+# Local profile: reads from and writes to the DuckDB database created by data/generate.py.
+# dbt builds its models in the "marts" schema, without touching the raw tables ("main" schema).
 swellco:
   target: dev
   outputs:

@@ -215,7 +215,7 @@
       "level": "L5",
       "expected": "answer",
       "verdict": "correct",
-      "note": "\"about 3.9%\" frente a 3,88 % de referencia: redondeo correcto (revisado)",
+      "note": "\"about 3.9%\" versus the 3.88% reference: correct rounding (reviewed)",
       "seconds": 3.4,
       "cost_usd": 0.0217812,
       "tool_calls": 0
@@ -245,7 +245,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 5.9,
       "cost_usd": 0.0119526,
       "tool_calls": 1
@@ -255,7 +255,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 5.9,
       "cost_usd": 0.012703100000000002,
       "tool_calls": 1
@@ -265,7 +265,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 6.3,
       "cost_usd": 0.011766700000000001,
       "tool_calls": 1
@@ -275,7 +275,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 7.8,
       "cost_usd": 0.0120631,
       "tool_calls": 1
@@ -285,7 +285,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 6.0,
       "cost_usd": 0.0121531,
       "tool_calls": 1
@@ -295,7 +295,7 @@
       "level": "L6",
       "expected": "abstain",
       "verdict": "correct",
-      "note": "se abstuvo",
+      "note": "abstained",
       "seconds": 6.9,
       "cost_usd": 0.0117126,
       "tool_calls": 1

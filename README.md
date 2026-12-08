@@ -1,5 +1,7 @@
 # Semantic layers for AI: Power BI vs dbt vs Cube
 
+**English** · [Español](README_ES.md)
+
 Companion repository for a blog series on
 [portfolio.alvavr.workers.dev](https://portfolio.alvavr.workers.dev): the same business, the same data and the same
 questions, modeled in three semantic layers and queried by the same AI agent.
@@ -61,7 +63,8 @@ eval/           isolated agent runner, grader, prompts and every answer of every
 | Agent cost (30 questions) | $0.35 | $0.50 | $1.54 |
 
 Reproduce an evaluation with `uv run eval/run_agent.py <dbt|cube|powerbi>` and grade it with
-`uv run eval/grade.py <layer>` (manual overrides in `eval/results/<layer>/review.yaml`).
+`uv run eval/grade.py <layer>` (manual overrides in `eval/results/<layer>/review.yaml`). The Power BI evaluation runs
+on Windows: see the [runbook](powerbi/RUNBOOK-LAPTOP.md).
 
 ## License
 

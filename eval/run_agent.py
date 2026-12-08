@@ -1,14 +1,14 @@
-"""Hace las 30 preguntas a un agente de Claude Code aislado que solo puede usar una capa semántica.
+"""Asks the 30 questions to an isolated Claude Code agent that can only use one semantic layer.
 
-El agente:
-  - corre en eval/sandbox/<capa>/, con eval/prompts/common.md + eval/prompts/<capa>.md como system prompt;
-  - solo tiene la herramienta Bash, y solo puede ejecutar el comando de la capa (p. ej. `./mf`);
-  - ignora la configuración del usuario (--setting-sources "") y no carga servidores MCP salvo los de la capa;
-  - no ve los datos en bruto, el generador ni las respuestas de referencia.
-Las preguntas con `follows` continúan la conversación anterior (--resume).
+The agent:
+  - runs in eval/sandbox/<layer>/, with eval/prompts/common.md + eval/prompts/<layer>.md as its system prompt;
+  - only has the tool(s) of that layer (e.g. Bash limited to `./mf`, or the layer's MCP server);
+  - ignores the user's settings (--setting-sources "") and loads no MCP servers other than the layer's;
+  - can't see the raw data, the generator or the reference answers.
+Questions with `follows` continue the previous conversation (--resume).
 
-Uso: uv run eval/run_agent.py <capa> [--only q01,q02] [--model sonnet]
-Salida: eval/results/<capa>/<id>.json (respuesta, sesión, coste y la traza de herramientas)
+Usage: uv run eval/run_agent.py <layer> [--only q01,q02] [--model sonnet]
+Output: eval/results/<layer>/<id>.json (answer, session, cost and the tool-call trace)
 """
 
 import argparse
@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parent.parent
 EVAL = ROOT / "eval"
 
 LAYERS = {
-    # capa: (herramientas permitidas, config MCP opcional)
+    # layer: (allowed tools, optional MCP config)
     "dbt": (["Bash(./mf:*)"], None),
     "cube": (["Bash(./cube:*)"], None),
-    # Solo en Windows, con Power BI Desktop abierto: el MCP de Microsoft en modo de solo lectura
+    # Windows only, with Power BI Desktop open: Microsoft's MCP server in read-only mode
     "powerbi": (["mcp__powerbi"], EVAL / "sandbox" / "powerbi" / "mcp.json"),
 }
 
@@ -75,7 +75,7 @@ def ask(layer: str, question: str, model: str, resume: str | None) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("layer", choices=LAYERS)
-    ap.add_argument("--only", help="ids separados por comas")
+    ap.add_argument("--only", help="comma-separated ids")
     ap.add_argument("--model", default="sonnet")
     args = ap.parse_args()
 
@@ -90,7 +90,7 @@ def main() -> None:
             continue
         resume = sessions.get(q.get("follows")) if q.get("follows") else None
         if q.get("follows") and not resume:
-            # una pregunta de seguimiento sin su conversación previa: se reconstruye la cadena
+            # a follow-up question without its previous conversation: rebuild the chain
             prev = json.loads((out_dir / f'{q["follows"]}.json').read_text(encoding="utf-8"))
             resume = prev["session_id"]
         r = ask(args.layer, q["question"], args.model, resume)

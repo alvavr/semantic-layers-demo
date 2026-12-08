@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 .env
-# La base de datos se regenera con data/generate.py (los Parquet sí se versionan, para Power BI)
+# The database is rebuilt by data/generate.py (the Parquet files are committed, for Power BI)
 data/swellco.duckdb
 data/swellco.duckdb.wal
 data/tmp/
@@ -12,6 +12,6 @@ dbt/logs/
 dbt/.user.yml
 # Cube
 cube/.env
-# Power BI Desktop (archivos locales)
+# Power BI Desktop (local files)
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf

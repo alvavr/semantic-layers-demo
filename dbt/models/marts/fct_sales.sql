@@ -1,7 +1,7 @@
--- Ventas mensuales por país, SKU y canal.
--- Se añade la línea de producto (para cruzar con el presupuesto, que va por línea)
--- y la temporada de verano, que depende del hemisferio:
---   norte: jun-ago del año (p. ej. '2025');  sur: dic-feb (p. ej. '2024/25' = dic-2024 a feb-2025)
+-- Monthly sales by country, SKU and channel.
+-- Adds the product line (to combine with the budget, which is by line)
+-- and the summer season, which depends on the hemisphere:
+--   north: Jun-Aug of the year (e.g. '2025');  south: Dec-Feb (e.g. '2024/25' = Dec 2024 to Feb 2025)
 with sales as (
     select s.*, p.product_line, m.hemisphere
     from {{ source('raw', 'fct_sales') }} s

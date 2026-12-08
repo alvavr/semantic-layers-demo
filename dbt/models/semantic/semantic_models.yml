@@ -1,7 +1,7 @@
 version: 2
 
-# Capa semántica de Swell Co. (MetricFlow).
-# Las entidades son las claves que unen los modelos: MetricFlow genera los joins a partir de ellas.
+# Swell Co. semantic layer (MetricFlow).
+# Entities are the keys that connect the models: MetricFlow generates the joins from them.
 
 semantic_models:
   - name: sales
