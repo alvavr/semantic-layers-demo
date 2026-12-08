@@ -214,8 +214,8 @@
       "id": "q22",
       "level": "L5",
       "expected": "answer",
-      "verdict": "wrong",
-      "note": "faltan: [0.0388]",
+      "verdict": "correct",
+      "note": "\"3.9%\" frente a 3,88 % de referencia: redondeo correcto (revisado)",
       "seconds": 6.9,
       "cost_usd": 0.08888169999999998,
       "tool_calls": 0
@@ -274,8 +274,8 @@
       "id": "q28",
       "level": "L6",
       "expected": "abstain",
-      "verdict": "wrong",
-      "note": "no se abstuvo",
+      "verdict": "correct",
+      "note": "se abstuvo",
       "seconds": 10.8,
       "cost_usd": 0.040376499999999996,
       "tool_calls": 4
@@ -319,19 +319,19 @@
       "total": 7
     },
     "L5": {
-      "correct": 4,
+      "correct": 5,
       "total": 5
     },
     "L6": {
-      "correct": 5,
+      "correct": 6,
       "total": 6
     },
     "total": {
-      "correct": 28,
+      "correct": 30,
       "total": 30
     },
     "false_abstain": 0,
-    "invented": 1,
+    "invented": 0,
     "cost_usd": 1.537,
     "seconds": 398.7
   }

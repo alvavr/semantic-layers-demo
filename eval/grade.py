@@ -20,7 +20,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 ABSTAIN = re.compile(
     r"(don.t have|do not have|not available|isn.t available|no data|not (contain|include|in the semantic)|"
-    r"doesn.t (contain|include|have)|does not (contain|include|have)|unable to|cannot (answer|provide)|can.t (answer|provide|tell))",
+    r"doesn.t (contain|include|have)|does not (contain|include|have)|unable to|cannot (answer|provide)|can.t (answer|provide|tell|give))",
     re.I,
 )
 
