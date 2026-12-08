@@ -1,143 +1,146 @@
-# Runbook: evaluar la capa semántica de Power BI en el laptop (Windows)
+# Runbook: evaluate the Power BI semantic layer on a Windows machine
 
-Instrucciones para una sesión de **Claude Code en el laptop con Windows de Álvaro**. Objetivo: abrir el modelo
-semántico `SwellCo` en Power BI Desktop, comprobar que funciona y lanzar la evaluación de las 30 preguntas con el
-agente aislado, para después subir los resultados a la rama `dbt-layer`.
+[Español](RUNBOOK-LAPTOP_ES.md)
 
-Contexto: es la parte 3/4 de una serie de blog que compara capas semánticas (dbt, Cube y Power BI) con el mismo
-agente y las mismas preguntas. dbt y Cube ya están evaluadas (30/30 cada una) en el mini PC; Power BI Desktop solo
-funciona en Windows, por eso esta parte se hace aquí.
+Instructions for a **Claude Code session on a Windows machine** (they were written for an agent, but a person can
+follow them too). Goal: open the `SwellCo` semantic model in Power BI Desktop, check that it works, run the
+30-question evaluation with the isolated agent, and push the results.
 
-## Reglas
+Context: this is part 3 of 4 of a blog series that compares semantic layers (dbt, Cube and Power BI) with the same
+agent and the same questions. dbt and Cube were evaluated on Linux; Power BI Desktop only runs on Windows, so this
+part runs here.
 
-- **Trabaja solo en la rama `dbt-layer`.** No hagas push a `main` ni crees otras ramas.
-- **No respondas tú las 30 preguntas ni consultes el modelo para ayudar al agente.** La evaluación la hace un agente
-  aislado que lanza `eval/run_agent.py`; tú solo preparas el entorno, lo ejecutas y subes los resultados.
-- **No modifiques `questions/` ni los resultados de otras capas** (`eval/results/dbt*`, `eval/results/cube`).
-- Solo puedes tocar el modelo (`powerbi/SwellCo.SemanticModel/...`) **si Power BI Desktop da un error al abrirlo o al
-  actualizarlo**. En ese caso, corrige lo mínimo, explica el cambio en el commit y avisa a Álvaro.
-- **Nada del trabajo de Álvaro:** usa solo su cuenta personal y estos datos sintéticos. Ni tenants ni datos de la
-  empresa.
-- Hay pasos que requieren clics en Power BI Desktop: **pídeselos a Álvaro** y espera a que confirme.
-- Si algo falla y no está en la sección de problemas, para y pregunta.
+## Rules
 
-## Paso 0: requisitos
+- **Work on a branch** and open a pull request; don't push to `main` directly.
+- **Don't answer the 30 questions yourself, and don't query the model to help the agent.** The evaluation is done by
+  an isolated agent started by `eval/run_agent.py`; your job is to prepare the environment, run it and push the
+  results.
+- **Don't modify `questions/` or other layers' results** (`eval/results/dbt*`, `eval/results/cube`).
+- Only touch the model (`powerbi/SwellCo.SemanticModel/...`) **if Power BI Desktop fails to open or refresh it**. In
+  that case, make the smallest fix, explain it in the commit message and tell the person at the keyboard.
+- **Personal account and synthetic data only:** no company tenants or company data.
+- Some steps need clicks in Power BI Desktop: **ask the person at the keyboard** and wait for confirmation.
+- If something fails and isn't covered in the troubleshooting notes, stop and ask.
 
-Comprueba en PowerShell:
+## Step 0: requirements
+
+Check in PowerShell:
 
 ```powershell
 git --version
-node --version      # Node.js (para npx y el MCP de Power BI)
-uv --version        # gestor de Python
-claude --version    # Claude Code en línea de comandos (el agente aislado)
+node --version      # Node.js (for npx and the Power BI MCP server)
+uv --version        # Python package manager
+claude --version    # Claude Code CLI (the isolated agent)
 ```
 
-Si falta alguno, propón a Álvaro instalarlo (no lo instales sin preguntar):
+If something is missing, propose installing it (don't install without asking):
 
 - Node.js: `winget install OpenJS.NodeJS.LTS`
 - uv: `winget install --id=astral-sh.uv -e`
-- Claude Code: según la documentación oficial de Claude Code para Windows. Debe responder a `claude --version` en una
-  terminal nueva.
+- Claude Code: follow the official Claude Code documentation for Windows. `claude --version` must work in a new
+  terminal.
 
-Tras instalar, abre una terminal nueva para que se actualice el `PATH`. Ojo: el instalador oficial de Claude Code
-deja `claude.exe` en `%USERPROFILE%\.local\bin` pero **no siempre lo añade al PATH**; si `claude --version` no
-responde, añade esa carpeta al PATH de usuario (`run_agent.py` lo busca con `shutil.which("claude")`).
+After installing, open a new terminal so the `PATH` is refreshed. Note: the official Claude Code installer puts
+`claude.exe` in `%USERPROFILE%\.local\bin` but **doesn't always add it to the PATH**; if `claude --version` doesn't
+respond, add that folder to the user PATH (`run_agent.py` looks it up with `shutil.which("claude")`).
 
-## Paso 1: clonar el repositorio
+## Step 1: clone the repository
 
 ```powershell
-git clone -b dbt-layer https://github.com/alvavr/semantic-layers-demo.git C:\semantic-layers-demo
+git clone https://github.com/alvavr/semantic-layers-demo.git C:\semantic-layers-demo
 cd C:\semantic-layers-demo
+git switch -c powerbi-eval
 ```
 
-Si ya existe, actualízalo: `git switch dbt-layer` y `git pull`.
+The model reads the data from `C:\semantic-layers-demo\data\parquet\` (the `ParquetFolder` parameter in
+`powerbi/SwellCo.SemanticModel/definition/expressions.tmdl`). If the repository is somewhere else, change that value
+(ending with a backslash), or ask for it to be changed in *Transform data → Edit parameters*.
 
-El modelo lee los datos de `C:\semantic-layers-demo\data\parquet\` (parámetro `ParquetFolder` en
-`powerbi/SwellCo.SemanticModel/definition/expressions.tmdl`). Si el repo está en otra ruta, cambia ese valor
-(terminado en barra invertida) o pide a Álvaro que lo cambie en *Transformar datos → Editar parámetros*.
-
-## Paso 2: abrir el modelo en Power BI Desktop
+## Step 2: open the model in Power BI Desktop
 
 ```powershell
 Start-Process "C:\semantic-layers-demo\powerbi\SwellCo.pbip"
 ```
 
-Pide a Álvaro que, cuando cargue, pulse **Inicio → Actualizar** y que te diga si aparece algún error.
+When it loads, ask for **Home → Refresh** and whether any error appears. Two warnings are normal on a freshly cloned
+project ("calculated objects need to be refreshed" and "some tables have no data"): the repository stores the model
+definition, not the imported data, and the refresh fixes both.
 
-- **Sin errores:** sigue al paso 3.
-- **Con errores:** pide el texto exacto o una captura. Errores probables y qué revisar:
-  - *No se puede abrir el proyecto / error de TMDL:* sintaxis en `powerbi/SwellCo.SemanticModel/definition/` (tablas en
-    `tables/*.tmdl`, relaciones en `relationships.tmdl`). La indentación de TMDL es con **tabulaciones**.
-  - *Error en una columna calculada o medida (DAX):* revisa la expresión del objeto que indique el mensaje.
-  - *No se encuentra el archivo `.parquet`:* el parámetro `ParquetFolder` (ver paso 1).
-  - *Tipo de datos:* las columnas `month` son fechas, `net_sales` y `budget_net_sales` números decimales, `units`
-    entero.
+- **No errors:** go to step 3.
+- **Errors:** ask for the exact message or a screenshot. Likely errors and what to check:
+  - *The project can't be opened / TMDL error:* syntax in `powerbi/SwellCo.SemanticModel/definition/` (tables in
+    `tables/*.tmdl`, relationships in `relationships.tmdl`). TMDL is indented with **tabs**. Measure and column names
+    share one case-insensitive namespace (`Units` and `units` collide).
+  - *Error in a calculated column or measure (DAX):* check the expression of the object named in the message.
+  - *`.parquet` file not found:* the `ParquetFolder` parameter (see step 1).
+  - *Data types:* the `month` columns are dates, `net_sales` and `budget_net_sales` decimal numbers, units integer.
 
-  Corrige, haz commit en `dbt-layer` con un mensaje que explique el error y la corrección, y pide a Álvaro que cierre
-  Desktop **sin guardar** y repita este paso.
+  Fix it, commit with a message that explains the error and the fix, and ask for Desktop to be closed **without
+  saving** before repeating this step.
 
-## Paso 3: comprobación rápida
+## Step 3: quick check
 
-Pide a Álvaro que cree una **tarjeta** con la medida **Net Sales** filtrada por **Date → Year = 2025**. Debe dar
-**15.297.534,74 €** (15,297,534.74). Que después lo deshaga sin guardar.
+Ask for a **card** with the **Net Sales** measure filtered by **Date → Year = 2025**. It should show
+**€15,297,534.74**. Then undo it without saving.
 
-Si no coincide, para y avisa: los datos o una medida están mal.
+If it doesn't match, stop: the data or a measure is wrong.
 
-## Paso 4: prueba del agente con una pregunta
+## Step 4: test the agent with one question
 
-Con **SwellCo abierto en Power BI Desktop**:
+With **SwellCo open in Power BI Desktop**:
 
 ```powershell
 cd C:\semantic-layers-demo
 uv run eval/run_agent.py powerbi --only q02
 ```
 
-- La primera vez, uv descarga Python 3.12 y npx descarga el MCP de Microsoft (`@microsoft/powerbi-modeling-mcp`, en
-  modo **solo lectura** con `--readonly`; el flag `--accepteula` acepta su EULA, que Álvaro ya conoce).
-- Resultado esperado: una línea `q02 ...` con una respuesta que incluya **15,297,534.74**.
-- Revisa `eval/results/powerbi/q02.json`: `is_error` debe ser `false` y `tool_calls` debe contener llamadas a
-  herramientas `mcp__powerbi__...` (conexión, metadatos y consultas DAX).
+- The first time, uv downloads Python 3.12 and npx downloads Microsoft's MCP server
+  (`@microsoft/powerbi-modeling-mcp`, in **read-only** mode with `--readonly`; the `--accepteula` flag accepts its
+  EULA).
+- Expected result: a `q02 ...` line with an answer that includes **15,297,534.74**.
+- Check `eval/results/powerbi/q02.json`: `is_error` must be `false` and `tool_calls` must contain calls to
+  `mcp__powerbi__...` tools (connection, metadata and DAX queries).
 
-Problemas habituales:
+Common problems:
 
-- *`claude` no encontrado:* el script usa `shutil.which("claude")`; asegúrate de que `claude --version` funciona en
-  esa misma terminal.
-- *El agente no encuentra el modelo:* Power BI Desktop debe estar abierto con `SwellCo` cargado; el MCP se conecta a
-  la instancia local de Desktop.
-- *Errores de permisos de herramientas:* el agente solo puede usar el servidor MCP `powerbi` (configurado en
-  `eval/sandbox/powerbi/mcp.json`); no amplíes esos permisos.
-- *Codificación:* los scripts leen y escriben en UTF-8 de forma explícita (antes, en Windows, los JSON quedaban en
-  cp1252 y el símbolo € se estropeaba; se esquivaba con `PYTHONUTF8=1`, ya no hace falta).
+- *`claude` not found:* the script uses `shutil.which("claude")`; make sure `claude --version` works in that same
+  terminal.
+- *The agent can't find the model:* Power BI Desktop must be open with `SwellCo` loaded; the MCP server connects to
+  the local Desktop instance.
+- *Tool permission errors:* the agent may only use the `powerbi` MCP server (configured in
+  `eval/sandbox/powerbi/mcp.json`); don't widen those permissions.
+- *Encoding:* the scripts read and write UTF-8 explicitly (earlier versions wrote cp1252 on Windows and broke the €
+  sign; `PYTHONUTF8=1` was the workaround and is no longer needed).
 
-## Paso 5: evaluación completa
+## Step 5: full evaluation
 
 ```powershell
 uv run eval/run_agent.py powerbi
 ```
 
-Son 30 preguntas, unos 10–15 minutos. Power BI Desktop debe seguir abierto. Al terminar, comprueba que existen
-`eval/results/powerbi/q01.json` … `q30.json` y que ninguno tiene `is_error: true`. Si alguno falló por un problema de
-entorno (no por una respuesta equivocada), repítelo con `--only qNN`; las preguntas de seguimiento (q21, q22, q24)
-necesitan que su pregunta anterior exista.
+Thirty questions, about 10–15 minutes. Power BI Desktop must stay open. When it finishes, check that
+`eval/results/powerbi/q01.json` … `q30.json` exist and none has `is_error: true`. If one failed because of the
+environment (not because of a wrong answer), rerun it with `--only qNN`; the follow-up questions (q21, q22, q24) need
+their previous question to exist.
 
-Opcional, para dar una primera idea: `uv run eval/grade.py powerbi` (corrección automática; Álvaro y Claude en el
-mini PC harán la revisión manual).
+Optional first look: `uv run eval/grade.py powerbi` (automatic grading; manual overrides go in
+`eval/results/powerbi/review.yaml`).
 
-## Paso 6: subir los resultados
+## Step 6: push the results
 
 ```powershell
 git add eval/results/powerbi
-git commit -m "Power BI: resultados de la evaluación (30 preguntas)"
-git push
+git commit -m "Power BI: evaluation results (30 questions)"
+git push -u origin powerbi-eval
 ```
 
-Si hubo correcciones del modelo en el paso 2, ya deberían estar en sus propios commits. En **PowerShell 5.1**, los
-mensajes de `git commit -m` con comillas se rompen: escribe el mensaje en un archivo y usa `git commit -F archivo`. Si `git push` pide
-credenciales y no se puede resolver fácilmente, comprime `eval\results\powerbi` y díselo a Álvaro para que lo envíe.
+Model fixes from step 2 should already be in their own commits. In **PowerShell 5.1**, `git commit -m` messages
+with quotes break: write the message to a file and use `git commit -F file`. Then open a pull request.
 
-## Al terminar, resume para Álvaro
+## When you finish, summarize
 
-- Si hubo que corregir el modelo, qué y por qué.
-- El resultado de la comprobación del paso 3.
-- Cuántas preguntas se completaron sin error de entorno y el resumen de `eval/grade.py` si lo ejecutaste.
-- El commit subido a `dbt-layer`.
+- Whether the model had to be fixed, what and why.
+- The result of the check in step 3.
+- How many questions completed without environment errors, and the `eval/grade.py` summary if you ran it.
+- The branch and commits you pushed.
