@@ -1,5 +1,5 @@
-# Ventas y presupuesto tienen granularidades distintas (SKU frente a línea de producto). Cube no combina dos tablas
-# de hechos sin una ruta de join, así que este cubo las agrega primero al nivel común: mes × país × línea.
+# Sales and budget have different grains (SKU versus product line). Cube needs a join path to combine two fact
+# tables, so this cube first aggregates them to their common grain: month × country × line.
 cubes:
   - name: sales_vs_budget
     sql: >

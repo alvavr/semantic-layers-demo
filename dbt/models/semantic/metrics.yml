@@ -1,6 +1,6 @@
 version: 2
 
-# Métricas de negocio de Swell Co. Cada descripción la lee el agente: incluye sinónimos y lo que NO cubre.
+# Swell Co. business metrics. Descriptions are meant for the agent: they include synonyms and what is NOT covered.
 
 metrics:
   - name: net_sales

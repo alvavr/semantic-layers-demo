@@ -1,4 +1,4 @@
-# Revisión manual de la v2 de dbt
+# Manual review of dbt v2
 q22:
   verdict: correct
-  comment: '"3.9%" frente a 3,88 % de referencia: redondeo correcto'
+  comment: '"3.9%" versus the 3.88% reference: correct rounding'

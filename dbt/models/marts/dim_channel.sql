@@ -1,4 +1,4 @@
--- DTC (direct-to-consumer) = tiendas propias + tienda online; sell-in = venta a surf shops independientes
+-- DTC (direct-to-consumer) = own stores + online store; sell-in = sales to independent surf shops
 select
     channel,
     description,

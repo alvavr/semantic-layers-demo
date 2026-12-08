@@ -1,4 +1,4 @@
--- "Surfboards" agrupa tres líneas de producto (no incluye quillas ni leashes, aunque sean hardgoods)
+-- "Surfboards" groups three product lines (it excludes fins and leashes, even though they are hardgoods)
 select
     sku,
     product_name,

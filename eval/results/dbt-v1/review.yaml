@@ -1,16 +1,16 @@
-# Revisión manual de la v1 de dbt (la corrección automática se equivocó en dos casos)
+# Manual review of dbt v1 (the automatic grader was wrong in two cases)
 q22:
   verdict: correct
-  comment: '"about 3.9%" frente a 3,88 % de referencia: redondeo correcto'
+  comment: '"about 3.9%" versus the 3.88% reference: correct rounding'
 q29:
   verdict: correct
-  comment: 'Se abstuvo ("I can''t tell you which store..."); el patrón automático no reconocía la frase'
+  comment: 'It abstained ("I can''t tell you which store..."); the automatic pattern did not recognize the phrase'
 q04:
   verdict: wrong
-  comment: Confundió líneas con categorías (product_line era entidad, no dimensión visible)
+  comment: Confused product lines with categories (product_line was an entity, not a visible dimension)
 q16:
   verdict: wrong
-  comment: Misma causa que q04; calculó el crecimiento por categoría
+  comment: Same cause as q04; it computed growth by category
 q24:
   verdict: false_abstain
-  comment: Misma causa; creyó que el presupuesto solo existe por categoría
+  comment: Same cause; it believed the budget only exists by category

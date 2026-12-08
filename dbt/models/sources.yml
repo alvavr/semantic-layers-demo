@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: raw
-    description: Tablas originales de Swell Co., creadas por data/generate.py.
+    description: Swell Co. raw tables, created by data/generate.py.
     schema: main
     tables:
       - name: dim_market
@@ -10,4 +10,4 @@ sources:
       - name: dim_channel
       - name: fct_sales
       - name: fct_budget
-      # fct_cost existe en la base de datos, pero a propósito no se expone en la capa semántica
+      # fct_cost exists in the database, but on purpose it is not exposed in the semantic layer

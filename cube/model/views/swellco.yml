@@ -1,4 +1,4 @@
-# Las vistas son la interfaz pública que ve el agente; los cubos quedan como detalle de implementación.
+# Views are the public interface the agent sees; the cubes are an implementation detail.
 views:
   - name: sales_view
     description: Swell Co. sales (net sales in EUR, units) with market, product and channel attributes.

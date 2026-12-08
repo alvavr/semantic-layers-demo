@@ -1,4 +1,4 @@
-# Revisión manual de Cube
+# Manual review of Cube
 q22:
   verdict: correct
-  comment: '"about 3.9%" frente a 3,88 % de referencia: redondeo correcto'
+  comment: '"about 3.9%" versus the 3.88% reference: correct rounding'

@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: metricflow_time_spine
-    description: Calendario diario para MetricFlow.
+    description: Daily calendar for MetricFlow.
     time_spine:
       standard_granularity_column: date_day
     columns:

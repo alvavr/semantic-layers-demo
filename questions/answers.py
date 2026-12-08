@@ -1,7 +1,7 @@
-"""Calcula las respuestas de referencia de questions.yaml con SQL directo sobre la base de datos.
+"""Computes the reference answers of questions.yaml with plain SQL on the database.
 
-Escribe questions/answers.json, que se usa para corregir las respuestas de cada capa semántica.
-Uso: uv run questions/answers.py
+Writes questions/answers.json, used to grade the answers of each semantic layer.
+Usage: uv run questions/answers.py
 """
 
 import datetime

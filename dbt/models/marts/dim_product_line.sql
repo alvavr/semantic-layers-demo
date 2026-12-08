@@ -1,3 +1,3 @@
--- Una fila por línea de producto: permite cruzar ventas y presupuesto por línea y por categoría
+-- One row per product line: lets sales and budget be combined by line and by category
 select distinct product_line, category
 from {{ source('raw', 'dim_product') }}

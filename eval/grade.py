@@ -1,13 +1,13 @@
-"""Corrige las respuestas de un agente frente a questions/answers.json.
+"""Grades an agent's answers against questions/answers.json.
 
-Primera pasada automática:
-  - expected = answer:  todas las cifras y nombres de la respuesta de referencia deben aparecer en el texto
-                         (cifras con tolerancia del 0,5 %; los ratios valen como 0.063 o como 6.3 %).
-  - expected = abstain: el texto debe decir que no tiene el dato y no debe dar cifras de otra métrica.
-Después, eval/results/<capa>/review.yaml permite corregir a mano cualquier veredicto (override + comentario).
+Automatic first pass:
+  - expected = answer:  every number and name in the reference answer must appear in the text
+                         (numbers with a 0.5% tolerance; ratios count as 0.063 or as 6.3%).
+  - expected = abstain: the text must say the data isn't available and must not give figures of another metric.
+Then eval/results/<layer>/review.yaml lets you override any verdict by hand (verdict + comment).
 
-Uso: uv run eval/grade.py <capa>
-Salida: tabla por pregunta y resumen por nivel; eval/results/<capa>/summary.json
+Usage: uv run eval/grade.py <layer>
+Output: a table per question and a summary per level; eval/results/<layer>/summary.json
 """
 
 import json
@@ -37,7 +37,7 @@ def numbers_in(text: str) -> list[float]:
 
 def number_found(gold: float, nums: list[float]) -> bool:
     candidates = [gold]
-    if abs(gold) < 5:  # ratios: 0.063 también puede escribirse como 6.3 %
+    if abs(gold) < 5:  # ratios: 0.063 can also be written as 6.3%
         candidates.append(gold * 100)
     for c in candidates:
         for n in nums:
@@ -45,7 +45,7 @@ def number_found(gold: float, nums: list[float]) -> bool:
                 return True
             if c != 0 and abs(n - c) / abs(c) <= 0.005:
                 return True
-            # cifras grandes redondeadas en millones o miles (p. ej. "15.3 million")
+            # large figures rounded to millions or thousands (e.g. "15.3 million")
             for scale in (1e6, 1e3):
                 if abs(c) >= scale and abs(n * scale - c) / abs(c) <= 0.005:
                     return True
@@ -55,9 +55,9 @@ def number_found(gold: float, nums: list[float]) -> bool:
 def auto_grade(expected: str, gold, answer: str) -> tuple[str, str]:
     abstained = bool(ABSTAIN.search(answer))
     if expected == "abstain":
-        return ("correct", "se abstuvo") if abstained else ("wrong", "no se abstuvo")
+        return ("correct", "abstained") if abstained else ("wrong", "did not abstain")
     if gold is None:
-        return "wrong", "sin referencia"
+        return "wrong", "no reference"
     nums = numbers_in(answer)
     missing = []
     for row in gold:
@@ -76,8 +76,8 @@ def auto_grade(expected: str, gold, answer: str) -> tuple[str, str]:
     if not missing:
         return "correct", ""
     if abstained:
-        return "false_abstain", "se abstuvo cuando sí había respuesta"
-    return "wrong", f"faltan: {missing[:4]}"
+        return "false_abstain", "abstained although there was an answer"
+    return "wrong", f"missing: {missing[:4]}"
 
 
 def main() -> None:
@@ -96,7 +96,7 @@ def main() -> None:
         r = json.loads(f.read_text(encoding="utf-8"))
         verdict, note = auto_grade(g["expected"], g["answer"], r["answer"])
         if qid in review:
-            verdict, note = review[qid]["verdict"], review[qid].get("comment", "") + " (revisado)"
+            verdict, note = review[qid]["verdict"], review[qid].get("comment", "") + " (reviewed)"
         rows.append({"id": qid, "level": g["level"], "expected": g["expected"], "verdict": verdict, "note": note,
                      "seconds": r["seconds"], "cost_usd": r["cost_usd"], "tool_calls": len(r["tool_calls"])})
 

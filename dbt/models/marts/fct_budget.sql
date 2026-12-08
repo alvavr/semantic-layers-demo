@@ -1,4 +1,4 @@
--- Presupuesto mensual de ventas netas por país y línea de producto
+-- Monthly net sales budget by country and product line
 select
     row_number() over (order by month, country_code, product_line) as budget_id,
     month,
