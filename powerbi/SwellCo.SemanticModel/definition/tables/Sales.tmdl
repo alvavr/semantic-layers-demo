@@ -9,7 +9,7 @@ table Sales
 
 	/// Number of units sold.
 	measure Units = ```
-			SUM ( Sales[units] )
+			SUM ( Sales[units_sold] )
 			```
 		formatString: "#,##0"
 
@@ -81,7 +81,7 @@ table Sales
 		summarizeBy: none
 		sourceColumn: channel
 
-	column units
+	column units_sold
 		dataType: int64
 		isHidden
 		summarizeBy: sum
