@@ -1,0 +1,47 @@
+{
+  "answer": "**DTC net sales in Europe in 2025 were €3,042,295.45.**\n\n- **Period:** calendar year 2025\n- **Filters:** Region = Europe; DTC channels (Retail and E-commerce), excluding Wholesale\n- **Measure:** `DTC Net Sales`, in EUR after discounts",
+  "session_id": "fff658f1-c1a8-428d-9305-2b67c3c65242",
+  "cost_usd": 0.0495756,
+  "num_turns": 7,
+  "seconds": 13.2,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "dataSource": "localhost:51708"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE CALCULATETABLE ( ROW ( \"DTC Net Sales\", [DTC Net Sales] ), 'Date'[Year] = 2025, Market[Region] = \"Europe\" )"
+      }
+    }
+  ],
+  "id": "q10",
+  "level": "L3",
+  "question": "What were our DTC sales in Europe in 2025?",
+  "model": "sonnet"
+}

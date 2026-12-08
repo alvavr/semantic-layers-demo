@@ -1,0 +1,43 @@
+{
+  "answer": "**Fins & Leashes grew the fastest in 2025, with net sales up 7.43% on 2024**, from €1,442,596 to €1,549,711.\n\nBoardshorts was a very close second at 7.38%, up from €979,504 to €1,051,771.\n\nThis compares full calendar years 2025 and 2024, using net sales after discounts across all countries and channels. \"Growth\" here means percentage growth. In euros, the ranking may differ.",
+  "session_id": "c28a89eb-aca6-4211-95e7-cd0604bd0cac",
+  "cost_usd": 0.0634898,
+  "num_turns": 5,
+  "seconds": 15.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "dataSource": "localhost:51708"
+      }
+    },
+    {
+      "request": {
+        "operation": "ExportTMDL",
+        "tmdlExportOptions": {
+          "maxReturnCharacters": -1,
+          "serializationOptions": {
+            "includeChildren": true
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE SUMMARIZECOLUMNS('Product Line'[Product Line], TREATAS({2025}, 'Date'[Year]), \"Net Sales\", [Net Sales], \"PY\", [Net Sales PY], \"YoY\", [Net Sales YoY Growth], \"Units\", [Units]) ORDER BY [YoY] DESC"
+      }
+    }
+  ],
+  "id": "q16",
+  "level": "L4",
+  "question": "Which product line grew the fastest in 2025 compared with 2024?",
+  "model": "sonnet"
+}

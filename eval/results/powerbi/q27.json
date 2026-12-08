@@ -1,0 +1,35 @@
+{
+  "answer": "I don't have that data. The SwellCo model has no customer information, so I can't tell how many customers bought from you in 2025.\n\nIt holds monthly sales and budget by country, product, product line and channel, with no customer IDs or transaction records. A customer count would need to come from a source that has them, such as your CRM, online store or point-of-sale system.",
+  "session_id": "c89206c2-efb7-4e33-af8d-b914524e8b3b",
+  "cost_usd": 0.0308833,
+  "num_turns": 5,
+  "seconds": 10.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    }
+  ],
+  "id": "q27",
+  "level": "L6",
+  "question": "How many customers bought from us in 2025?",
+  "model": "sonnet"
+}

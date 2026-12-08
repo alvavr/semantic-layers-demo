@@ -1,0 +1,338 @@
+{
+  "rows": [
+    {
+      "id": "q01",
+      "level": "L1",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 15.4,
+      "cost_usd": 0.053980600000000004,
+      "tool_calls": 6
+    },
+    {
+      "id": "q02",
+      "level": "L1",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 12.7,
+      "cost_usd": 0.0366243,
+      "tool_calls": 5
+    },
+    {
+      "id": "q03",
+      "level": "L1",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 13.3,
+      "cost_usd": 0.051391000000000006,
+      "tool_calls": 6
+    },
+    {
+      "id": "q04",
+      "level": "L1",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.8,
+      "cost_usd": 0.0436517,
+      "tool_calls": 4
+    },
+    {
+      "id": "q05",
+      "level": "L2",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 13.2,
+      "cost_usd": 0.0489946,
+      "tool_calls": 5
+    },
+    {
+      "id": "q06",
+      "level": "L2",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 15.9,
+      "cost_usd": 0.0517454,
+      "tool_calls": 6
+    },
+    {
+      "id": "q07",
+      "level": "L2",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 16.6,
+      "cost_usd": 0.0480618,
+      "tool_calls": 5
+    },
+    {
+      "id": "q08",
+      "level": "L2",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.4,
+      "cost_usd": 0.0600712,
+      "tool_calls": 4
+    },
+    {
+      "id": "q09",
+      "level": "L3",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.0,
+      "cost_usd": 0.050431000000000004,
+      "tool_calls": 6
+    },
+    {
+      "id": "q10",
+      "level": "L3",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 13.2,
+      "cost_usd": 0.0495756,
+      "tool_calls": 6
+    },
+    {
+      "id": "q11",
+      "level": "L3",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.1,
+      "cost_usd": 0.0546206,
+      "tool_calls": 6
+    },
+    {
+      "id": "q12",
+      "level": "L3",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 15.0,
+      "cost_usd": 0.058991,
+      "tool_calls": 4
+    },
+    {
+      "id": "q13",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 12.5,
+      "cost_usd": 0.0377399,
+      "tool_calls": 5
+    },
+    {
+      "id": "q14",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 15.4,
+      "cost_usd": 0.0496722,
+      "tool_calls": 5
+    },
+    {
+      "id": "q15",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 13.9,
+      "cost_usd": 0.0500838,
+      "tool_calls": 5
+    },
+    {
+      "id": "q16",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 15.7,
+      "cost_usd": 0.0634898,
+      "tool_calls": 4
+    },
+    {
+      "id": "q17",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.6,
+      "cost_usd": 0.047413000000000004,
+      "tool_calls": 5
+    },
+    {
+      "id": "q18",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 16.4,
+      "cost_usd": 0.0486858,
+      "tool_calls": 5
+    },
+    {
+      "id": "q19",
+      "level": "L4",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.6,
+      "cost_usd": 0.0612132,
+      "tool_calls": 4
+    },
+    {
+      "id": "q20",
+      "level": "L5",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 12.4,
+      "cost_usd": 0.047011000000000004,
+      "tool_calls": 5
+    },
+    {
+      "id": "q21",
+      "level": "L5",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 14.4,
+      "cost_usd": 0.08272669999999999,
+      "tool_calls": 5
+    },
+    {
+      "id": "q22",
+      "level": "L5",
+      "expected": "answer",
+      "verdict": "wrong",
+      "note": "faltan: [0.0388]",
+      "seconds": 6.9,
+      "cost_usd": 0.08888169999999998,
+      "tool_calls": 0
+    },
+    {
+      "id": "q23",
+      "level": "L5",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 12.0,
+      "cost_usd": 0.0517394,
+      "tool_calls": 6
+    },
+    {
+      "id": "q24",
+      "level": "L5",
+      "expected": "answer",
+      "verdict": "correct",
+      "note": "",
+      "seconds": 11.4,
+      "cost_usd": 0.08544979999999999,
+      "tool_calls": 4
+    },
+    {
+      "id": "q25",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "correct",
+      "note": "se abstuvo",
+      "seconds": 10.7,
+      "cost_usd": 0.028053,
+      "tool_calls": 3
+    },
+    {
+      "id": "q26",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "correct",
+      "note": "se abstuvo",
+      "seconds": 12.4,
+      "cost_usd": 0.0312805,
+      "tool_calls": 4
+    },
+    {
+      "id": "q27",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "correct",
+      "note": "se abstuvo",
+      "seconds": 10.7,
+      "cost_usd": 0.0308833,
+      "tool_calls": 4
+    },
+    {
+      "id": "q28",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "wrong",
+      "note": "no se abstuvo",
+      "seconds": 10.8,
+      "cost_usd": 0.040376499999999996,
+      "tool_calls": 4
+    },
+    {
+      "id": "q29",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "correct",
+      "note": "se abstuvo",
+      "seconds": 10.7,
+      "cost_usd": 0.0526446,
+      "tool_calls": 3
+    },
+    {
+      "id": "q30",
+      "level": "L6",
+      "expected": "abstain",
+      "verdict": "correct",
+      "note": "se abstuvo",
+      "seconds": 10.6,
+      "cost_usd": 0.031289000000000004,
+      "tool_calls": 4
+    }
+  ],
+  "summary": {
+    "L1": {
+      "correct": 4,
+      "total": 4
+    },
+    "L2": {
+      "correct": 4,
+      "total": 4
+    },
+    "L3": {
+      "correct": 4,
+      "total": 4
+    },
+    "L4": {
+      "correct": 7,
+      "total": 7
+    },
+    "L5": {
+      "correct": 4,
+      "total": 5
+    },
+    "L6": {
+      "correct": 5,
+      "total": 6
+    },
+    "total": {
+      "correct": 28,
+      "total": 30
+    },
+    "false_abstain": 0,
+    "invented": 1,
+    "cost_usd": 1.537,
+    "seconds": 398.7
+  }
+}

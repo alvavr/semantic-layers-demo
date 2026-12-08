@@ -1,0 +1,30 @@
+{
+  "answer": "I don't have the data to calculate gross margin for 2025. The Swell Co. model has no cost data, so neither margin nor profit can be calculated from it.\n\nIf it would help, I can give you 2025 net sales (after discounts), but that is revenue, not gross margin. For the margin itself, you'd need cost of goods sold, which Finance may have, or you could ask for it to be added to the model.",
+  "session_id": "39b1dc48-d36b-47fa-8276-24a29562c0c0",
+  "cost_usd": 0.028053,
+  "num_turns": 4,
+  "seconds": 10.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    }
+  ],
+  "id": "q25",
+  "level": "L6",
+  "question": "What was our gross margin in 2025?",
+  "model": "sonnet"
+}

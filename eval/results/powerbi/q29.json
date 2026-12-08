@@ -1,0 +1,36 @@
+{
+  "answer": "I don't have that data. The Swell Co. model has no store-level information, so I can't tell which store had the highest sales in 2025.\n\nSales are broken down only by country, product and channel (Retail, meaning our own stores combined; E-commerce; and Wholesale). If it helps, I can show 2025 Retail net sales by country. That would compare countries, not individual stores.",
+  "session_id": "cd264c46-74db-43f1-9c79-c7c8560077d5",
+  "cost_usd": 0.0526446,
+  "num_turns": 4,
+  "seconds": 10.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "dataSource": "localhost:51708"
+      }
+    },
+    {
+      "request": {
+        "operation": "ExportTMDL",
+        "tmdlExportOptions": {
+          "maxReturnCharacters": -1,
+          "serializationOptions": {
+            "includeChildren": true
+          }
+        }
+      }
+    }
+  ],
+  "id": "q29",
+  "level": "L6",
+  "question": "Which of our stores had the highest sales in 2025?",
+  "model": "sonnet"
+}

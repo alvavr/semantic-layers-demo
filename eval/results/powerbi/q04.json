@@ -1,0 +1,37 @@
+{
+  "answer": "We have 8 product lines in two categories:\n\n- **Hardgoods:** Shortboards, Longboards, Softtops, Fins & Leashes, Traction & Wax\n- **Softgoods:** Wetsuits, Boardshorts, Apparel\n\nOnly Shortboards, Longboards and Softtops count as surfboards.\n\nThis is the full product line list from the model, with no period or filters applied.",
+  "session_id": "9b3e3725-f218-4479-8eb9-606de59ba30b",
+  "cost_usd": 0.0436517,
+  "num_turns": 5,
+  "seconds": 14.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "query": "EVALUATE 'Product Line' ORDER BY 'Product Line'[Category], 'Product Line'[Product Line]",
+        "resultMode": "Inline"
+      }
+    }
+  ],
+  "id": "q04",
+  "level": "L1",
+  "question": "Which product lines do we have?",
+  "model": "sonnet"
+}

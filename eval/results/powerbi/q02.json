@@ -1,0 +1,42 @@
+{
+  "answer": "Total net sales in 2025 were **€15,297,534.74** (calendar year 2025, all countries, products and channels, after discounts).",
+  "session_id": "97c96b56-79d6-40b8-ad80-8ee896418aa7",
+  "cost_usd": 0.0366243,
+  "num_turns": 6,
+  "seconds": 12.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE SUMMARIZECOLUMNS ( TREATAS ( { 2025 }, 'Date'[Year] ), \"Net Sales\", [Net Sales] )"
+      }
+    }
+  ],
+  "id": "q02",
+  "level": "L1",
+  "question": "What were our total net sales in 2025?",
+  "model": "sonnet"
+}

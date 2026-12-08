@@ -1,0 +1,42 @@
+{
+  "answer": "E-commerce accounted for **30.07%** of 2025 net sales: €4,600,508.42 of €15,297,534.74.\n\nPeriod: calendar year 2025 (all 12 months), across all markets and products.",
+  "session_id": "e3aa4f7e-8fda-4528-a800-9e34eb15a707",
+  "cost_usd": 0.047413000000000004,
+  "num_turns": 6,
+  "seconds": 14.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE CALCULATETABLE ( ROW ( \"Share\", [E-commerce Share], \"Ecom\", [E-commerce Net Sales], \"Net\", [Net Sales], \"Months\", DISTINCTCOUNT ( Sales[Month] ) ), 'Date'[Year] = 2025 )"
+      }
+    }
+  ],
+  "id": "q17",
+  "level": "L4",
+  "question": "What share of our 2025 net sales came from e-commerce?",
+  "model": "sonnet"
+}

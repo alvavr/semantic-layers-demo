@@ -1,0 +1,43 @@
+{
+  "answer": "We sold **17,581 surfboards** in 2025.\n\nThis covers January to December 2025, all countries and channels (wholesale included). \"Surfboards\" means the Shortboards, Longboards and Softtops lines, so fins, leashes, traction and wax are excluded.",
+  "session_id": "6ee703ed-4524-4c63-a69b-a593711e0ff8",
+  "cost_usd": 0.058991,
+  "num_turns": 5,
+  "seconds": 15.0,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "dataSource": "localhost:51708"
+      }
+    },
+    {
+      "request": {
+        "operation": "ExportTMDL",
+        "tmdlExportOptions": {
+          "maxReturnCharacters": -1,
+          "serializationOptions": {
+            "includeChildren": true
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE CALCULATETABLE ( ROW ( \"Units\", [Units] ), 'Date'[Year] = 2025, 'Product'[Is Surfboard] = TRUE () )"
+      }
+    }
+  ],
+  "id": "q12",
+  "level": "L3",
+  "question": "How many surfboards did we sell in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,42 @@
+{
+  "answer": "**Net sales by region, 2025**\n\n| Region | Net sales |\n|---|---|\n| Asia-Pacific | €4,860,926.03 |\n| Europe | €4,504,941.61 |\n| North America | €3,202,663.95 |\n| Latin America | €2,729,003.15 |\n| **Total** | **€15,297,534.74** |\n\nPeriod: calendar year 2025. Figures are in EUR after discounts and cover all channels and products.",
+  "session_id": "5978fec0-86c3-4d6f-af7c-0ac1ae9949b3",
+  "cost_usd": 0.0489946,
+  "num_turns": 6,
+  "seconds": 13.2,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE SUMMARIZECOLUMNS ( ROLLUPADDISSUBTOTAL ( Market[Region], \"IsTotal\" ), TREATAS ( { 2025 }, 'Date'[Year] ), \"Net Sales\", [Net Sales] ) ORDER BY [IsTotal], [Net Sales] DESC"
+      }
+    }
+  ],
+  "id": "q05",
+  "level": "L2",
+  "question": "Show me net sales by region in 2025.",
+  "model": "sonnet"
+}
