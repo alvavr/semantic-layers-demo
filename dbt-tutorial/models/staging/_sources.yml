@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw Swell Co. tables, loaded by data/generate.py (dbt doesn't load data, it only transforms it).
+    schema: main
+    tables:
+      - name: dim_market
+        columns:
+          - name: country_code
+            data_tests: [unique, not_null]
+      - name: dim_product
+        columns:
+          - name: sku
+            data_tests: [unique, not_null]
+      - name: dim_channel
+      - name: fct_sales
+      - name: fct_budget

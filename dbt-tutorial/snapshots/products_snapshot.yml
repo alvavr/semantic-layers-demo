@@ -1,0 +1,10 @@
+snapshots:
+  - name: products_snapshot
+    description: >
+      History of product attributes (type 2 slowly changing dimension). Every time a list price changes, dbt closes
+      the old row (dbt_valid_to) and opens a new one, so you can ask "what was the price on that date?".
+    relation: source('raw', 'dim_product')
+    config:
+      unique_key: sku
+      strategy: check
+      check_cols: [list_price, product_line]

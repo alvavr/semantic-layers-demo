@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: channel_groups
+    description: >
+      Business mapping maintained by hand: which channels count as direct-to-consumer (DTC) and which as sell-in.
+      Small, static reference data like this is what seeds are for (not for loading real data).
+    columns:
+      - name: channel
+        data_tests: [unique, not_null]
+      - name: channel_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["DTC", "Sell-in"]

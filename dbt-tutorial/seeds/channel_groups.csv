@@ -1,0 +1,4 @@
+channel,channel_group,is_direct_to_consumer
+Retail,DTC,true
+E-commerce,DTC,true
+Wholesale,Sell-in,false
