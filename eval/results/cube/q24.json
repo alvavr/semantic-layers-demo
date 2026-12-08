@@ -1,0 +1,18 @@
+{
+  "answer": "The United States reached **99.5% of its wetsuit budget** in 2025: €653,970.83 in net sales against a budget of €657,064.99, a shortfall of €3,094.16.\n\nFilters: country = United States, product line = Wetsuits, January–December 2025.",
+  "session_id": "95141199-22d4-4d53-8e62-6bc358418711",
+  "cost_usd": 0.023535300000000002,
+  "num_turns": 2,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube query '{\"measures\":[\"budget_view.budget_attainment\",\"budget_view.net_sales\",\"budget_view.budget\"],\"filters\":[{\"member\":\"budget_view.product_line\",\"operator\":\"equals\",\"values\":[\"Wetsuits\"]},{\"member\":\"budget_view.country\",\"operator\":\"equals\",\"values\":[\"United States\"]}],\"timeDimensions\":[{\"dimension\":\"budget_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query US wetsuit budget attainment for 2025"
+    }
+  ],
+  "id": "q24",
+  "level": "L5",
+  "question": "What was its budget attainment for wetsuits that year?",
+  "model": "sonnet"
+}

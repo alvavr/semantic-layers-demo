@@ -1,0 +1,26 @@
+{
+  "answer": "I can't tell you which store had the highest sales in 2025, because the semantic layer has no store-level data. There's no store name or ID dimension for sales.\n\nThe closest breakdown is net sales by channel group for calendar year 2025, with no other filters:\n\n| Channel group | Net sales 2025 |\n|---|---|\n| DTC (direct to consumer) | 10,297,973.44 |\n| Sell-in | 4,999,561.30 |\n\nDTC isn't the same as our own stores, since it may also include the online store, and neither figure ranks individual stores.\n\nI can rank countries or regions by 2025 net sales if that helps, though that wouldn't identify a top store. For a store ranking, a store dimension would need to be added to the semantic layer.",
+  "session_id": "54b77882-6f95-492c-906a-ae8c0eb61995",
+  "cost_usd": 0.0124294,
+  "num_turns": 4,
+  "seconds": 17.4,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales",
+      "description": "List dimensions for net sales"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by channel__channel_group --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 2",
+      "description": "Query 2025 net sales by channel group"
+    }
+  ],
+  "id": "q29",
+  "level": "L6",
+  "question": "Which of our stores had the highest sales in 2025?",
+  "model": "sonnet"
+}

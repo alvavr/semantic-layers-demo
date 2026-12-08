@@ -1,0 +1,22 @@
+{
+  "answer": "I don't have the data to answer how many customers bought from us in 2025. The semantic layer has no customer count metric and no customer dimension. It covers sales, units, average price and budget, broken down by channel group, market, product and time, and none of those can be used to count customers.",
+  "session_id": "ad89ec9d-bc7c-4da2-ae8a-619aa5ddf145",
+  "cost_usd": 0.0075604999999999995,
+  "num_turns": 3,
+  "seconds": 12.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales",
+      "description": "List dimensions for net sales"
+    }
+  ],
+  "id": "q27",
+  "level": "L6",
+  "question": "How many customers bought from us in 2025?",
+  "model": "sonnet"
+}

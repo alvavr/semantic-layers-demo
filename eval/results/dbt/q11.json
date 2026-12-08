@@ -1,0 +1,22 @@
+{
+  "answer": "**US sell-in net sales in 2024 were 984,594.61, up 7.4% from 916,709.04 in 2023** (+67,885.57).\n\nThat recovered the 2023 dip (2022 was 983,150.27), leaving 2024 slightly above the 2022 level.\n\n*Filters: `sell_in_net_sales`, country = United States, calendar years 2024 vs. 2023. I calculated the growth from the two yearly totals.*",
+  "session_id": "0648d8be-9730-4d88-afcf-db2a6eb033e1",
+  "cost_usd": 0.0120571,
+  "num_turns": 3,
+  "seconds": 16.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list metrics --help; ./mf list dimension-values --metrics sell_in_net_sales --dimension market__country; ./mf query --metrics sell_in_net_sales --group-by metric_time__year,market__country --where \"{{ Dimension('market__country') }} in ('US','USA','United States')\" --order metric_time__year --decimals 2",
+      "description": "Query US sell-in sales by year"
+    }
+  ],
+  "id": "q11",
+  "level": "L3",
+  "question": "How did sell-in do in the US in 2024?",
+  "model": "sonnet"
+}

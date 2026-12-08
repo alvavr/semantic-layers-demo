@@ -1,0 +1,17 @@
+cubes:
+  - name: channels
+    sql: "SELECT * FROM read_parquet('/data/parquet/dim_channel.parquet')"
+    description: Sales channels.
+    dimensions:
+      - name: channel
+        sql: channel
+        type: string
+        primary_key: true
+        public: true
+        description: "Retail (own stores), E-commerce (online store, also called online) or Wholesale."
+      - name: channel_group
+        sql: "CASE WHEN {CUBE}.channel = 'Wholesale' THEN 'Sell-in' ELSE 'DTC' END"
+        type: string
+        description: >
+          'DTC' (direct-to-consumer: Retail and E-commerce) or 'Sell-in' (Wholesale to independent surf shops).
+          'Retail' is a channel, not a store: there is no store-level data.

@@ -1,0 +1,26 @@
+{
+  "answer": "We sold **17,581 surfboards in 2025**:\n\n| Channel | Units |\n|---|---|\n| Direct-to-consumer (DTC) | 9,629 |\n| Wholesale (sell-in) | 7,952 |\n| **Total** | **17,581** |\n\nThe wholesale figure counts boards sold to surf shops, not boards those shops sold on to consumers.\n\n*Period: calendar year 2025. Metric: `units`, filtered to surfboard products (`product__is_surfboard`), all countries.*",
+  "session_id": "29a5bd89-0988-4603-b042-1cefbd735486",
+  "cost_usd": 0.0175604,
+  "num_turns": 4,
+  "seconds": 22.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics units; ./mf list metrics --show-all-dimensions 2>/dev/null | head -50; ./mf list dimension-values --metrics units --dimension product_line__category",
+      "description": "List dimensions and product categories for units"
+    },
+    {
+      "command": "./mf query --metrics units --group-by product__is_surfboard,channel__channel_group --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\"; ./mf list metrics --help",
+      "description": "Query 2025 units by surfboard flag and channel"
+    }
+  ],
+  "id": "q12",
+  "level": "L3",
+  "question": "How many surfboards did we sell in 2025?",
+  "model": "sonnet"
+}

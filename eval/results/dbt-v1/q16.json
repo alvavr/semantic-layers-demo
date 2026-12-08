@@ -1,0 +1,23 @@
+{
+  "answer": "**Softgoods grew fastest in 2025, with net sales up 6.5% on 2024**, just ahead of Hardgoods at 6.2%.\n\n| Product line | Net sales 2024 | Net sales 2025 | Growth |\n|---|---|---|---|\n| Softgoods | 5,274,353 | 5,618,031 | **6.5%** |\n| Hardgoods | 9,116,777 | 9,679,503 | 6.2% |\n\n- **By value added:** Hardgoods gained more, about 563K against 344K for Softgoods.\n- **By units:** the ranking flips, with Hardgoods up 6.6% and Softgoods up 6.3%.\n\nI compared full calendar years 2024 and 2025 across all countries and channels. I read \"product line\" as the semantic layer's product line category, which has these two groups.",
+  "session_id": "38ab58d4-7fb7-4ec3-b0d1-01fbad94fbaf",
+  "cost_usd": 0.0233025,
+  "num_turns": 4,
+  "seconds": 23.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list metrics --show-all-dimensions 2>&1 | head -60"
+    },
+    {
+      "command": "./mf query --metrics net_sales,net_sales_prior_year,net_sales_yoy_growth --group-by product_line__category,metric_time__year --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 4\n./mf query --metrics net_sales,units --group-by product_line__category,metric_time__year --order product_line__category,metric_time__year --decimals 4"
+    }
+  ],
+  "id": "q16",
+  "level": "L4",
+  "question": "Which product line grew the fastest in 2025 compared with 2024?",
+  "model": "sonnet"
+}

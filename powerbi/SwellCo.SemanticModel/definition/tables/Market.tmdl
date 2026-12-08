@@ -1,0 +1,36 @@
+/// Countries where Swell Co. sells, with their region and hemisphere.
+table Market
+
+	/// ISO country code, e.g. ES, US, AU.
+	column 'Country Code'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Country Code
+
+	/// Country name, e.g. 'Spain', 'United States', 'Australia'.
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+
+	/// One of: Europe, North America, Latin America, Asia-Pacific.
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	/// Northern or Southern. Seasons are reversed in the south.
+	column Hemisphere
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Hemisphere
+
+	partition Market = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ParquetFolder & "dim_market.parquet")),
+				    Renamed = Table.RenameColumns(Source, {{"country_code", "Country Code"}, {"country", "Country"}, {"region", "Region"}, {"hemisphere", "Hemisphere"}})
+				in
+				    Renamed

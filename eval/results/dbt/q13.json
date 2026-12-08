@@ -1,0 +1,22 @@
+{
+  "answer": "Net sales grew **6.3%** year over year in 2025, from 14,391,131 in 2024 to 15,297,535 in 2025.\n\nThis compares full calendar years across all countries, channels and products.",
+  "session_id": "ceff6a5d-2234-4744-b26e-2eecce5fea19",
+  "cost_usd": 0.0086934,
+  "num_turns": 3,
+  "seconds": 11.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales,net_sales_prior_year,net_sales_yoy_growth --group-by metric_time__year --order metric_time__year --decimals 4",
+      "description": "Query yearly net sales and YoY growth"
+    }
+  ],
+  "id": "q13",
+  "level": "L4",
+  "question": "What was our YoY net sales growth in 2025?",
+  "model": "sonnet"
+}

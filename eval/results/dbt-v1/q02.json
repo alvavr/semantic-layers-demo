@@ -1,0 +1,22 @@
+{
+  "answer": "Total net sales in 2025 were **15,297,534.74**.\n\nPeriod: calendar year 2025 (January to December). No other filters, so this covers all countries, channels and products. The query result didn't specify a currency.",
+  "session_id": "09106881-5505-474c-a2e4-594f44684238",
+  "cost_usd": 0.0051048,
+  "num_turns": 3,
+  "seconds": 11.7,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by metric_time__year --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 2",
+      "description": "Query 2025 net sales"
+    }
+  ],
+  "id": "q02",
+  "level": "L1",
+  "question": "What were our total net sales in 2025?",
+  "model": "sonnet"
+}

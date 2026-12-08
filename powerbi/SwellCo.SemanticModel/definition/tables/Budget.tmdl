@@ -1,0 +1,48 @@
+/// Monthly net sales budget in EUR by country and product line (not by SKU or channel), 2021 to 2026.
+table Budget
+
+	/// Budgeted net sales in EUR. Available by country, region, product line, category and time (not by product/SKU or channel).
+	measure Budget = ```
+			SUM ( Budget[budget_net_sales] )
+			```
+		formatString: "€ #,##0.00"
+
+	/// Net sales divided by budget (1.0 = 100% of budget achieved). Use it by market, product line, category and time.
+	measure 'Budget Attainment' = ```
+			DIVIDE ( [Net Sales], [Budget] )
+			```
+		formatString: "0.00%"
+
+	column Month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		summarizeBy: none
+		sourceColumn: month
+
+	column 'Country Code'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: country_code
+
+	column 'Product Line Key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: product_line
+
+	column budget_net_sales
+		dataType: double
+		isHidden
+		summarizeBy: sum
+		sourceColumn: budget_net_sales
+
+	partition Budget = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ParquetFolder & "fct_budget.parquet")),
+				    Typed = Table.TransformColumnTypes(Source, {{"month", type date}, {"budget_net_sales", type number}})
+				in
+				    Typed

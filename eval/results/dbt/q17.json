@@ -1,0 +1,22 @@
+{
+  "answer": "**E-commerce made up 30.07% of net sales in 2025**: 4,600,508.42 out of 15,297,534.74 in total net sales.\n\nPeriod: calendar year 2025 (by `metric_time`), with no other filters, so it covers all countries and channels. The figure comes from the `ecommerce_share` metric.",
+  "session_id": "a23bb6d4-b553-449c-85e7-e7191dc2de4b",
+  "cost_usd": 0.0092683,
+  "num_turns": 3,
+  "seconds": 11.8,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics ecommerce_share,ecommerce_net_sales,net_sales --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 4",
+      "description": "Query 2025 e-commerce share and sales"
+    }
+  ],
+  "id": "q17",
+  "level": "L4",
+  "question": "What share of our 2025 net sales came from e-commerce?",
+  "model": "sonnet"
+}

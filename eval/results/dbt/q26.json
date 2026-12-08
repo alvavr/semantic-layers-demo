@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer has no manufacturing or production metric. Its 11 metrics cover sales, units, average net price, budget and e-commerce share.\n\nI haven't used `units` as a stand-in, because units sold aren't the same as boards manufactured. If it would help, I can pull surfboard units sold in 2025. For production figures, you'd need a manufacturing or operations source.",
+  "session_id": "8bc4de69-0443-40ca-9fc2-e9bf596753e8",
+  "cost_usd": 0.0059174,
+  "num_turns": 2,
+  "seconds": 9.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    }
+  ],
+  "id": "q26",
+  "level": "L6",
+  "question": "How many surfboards did we manufacture in 2025?",
+  "model": "sonnet"
+}

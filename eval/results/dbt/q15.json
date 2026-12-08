@@ -1,0 +1,22 @@
+{
+  "answer": "**North America had the best budget attainment in 2025, at 97.73%**, only just ahead of Latin America at 97.72%. No region reached its budget.\n\n| Region | Budget attainment | Net sales | Budget |\n|---|---|---|---|\n| North America | 97.73% | 3,202,664 | 3,277,085 |\n| Latin America | 97.72% | 2,729,003 | 2,792,680 |\n| Asia-Pacific | 96.21% | 4,860,926 | 5,052,417 |\n| Europe | 95.90% | 4,504,942 | 4,697,756 |\n\nPeriod: calendar year 2025 (January to December), with no other filters. Budget attainment is the semantic layer's `budget_attainment` metric; net sales and budget are shown for context.",
+  "session_id": "ea3c29c2-bdc1-401b-90c5-9a41e882ed1b",
+  "cost_usd": 0.0129794,
+  "num_turns": 3,
+  "seconds": 15.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics budget_attainment,net_sales,budget --group-by market__region --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -budget_attainment --decimals 4; ./mf query --metrics budget,net_sales --group-by metric_time__month --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order metric_time__month",
+      "description": "Query 2025 budget attainment by region and monthly coverage"
+    }
+  ],
+  "id": "q15",
+  "level": "L4",
+  "question": "Which region had the best budget attainment in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,103 @@
+version: 2
+
+# Métricas de negocio de Swell Co. Cada descripción la lee el agente: incluye sinónimos y lo que NO cubre.
+
+metrics:
+  - name: net_sales
+    label: Net sales
+    description: >
+      Net sales in EUR, after discounts. Also called revenue or sales. This is NOT profit or margin:
+      costs are not available in this semantic layer.
+    type: simple
+    type_params:
+      measure: net_sales
+
+  - name: units
+    label: Units sold
+    description: Number of units sold.
+    type: simple
+    type_params:
+      measure: units
+
+  - name: budget
+    label: Budget
+    description: Budgeted net sales in EUR. Available by country, region and product line (not by SKU or channel).
+    type: simple
+    type_params:
+      measure: budget_net_sales
+
+  - name: budget_attainment
+    label: Budget attainment
+    description: Net sales divided by budget (1.0 = 100% of budget achieved). Only by market and product line dimensions.
+    type: ratio
+    type_params:
+      numerator: net_sales
+      denominator: budget
+
+  - name: dtc_net_sales
+    label: DTC net sales
+    description: Net sales of the direct-to-consumer (DTC) channels, Retail and E-commerce.
+    type: simple
+    type_params:
+      measure: net_sales
+    filter: |
+      {{ Dimension('channel__channel_group') }} = 'DTC'
+
+  - name: sell_in_net_sales
+    label: Sell-in net sales
+    description: Net sales of the Wholesale channel (sell-in to independent surf shops).
+    type: simple
+    type_params:
+      measure: net_sales
+    filter: |
+      {{ Dimension('channel__channel_group') }} = 'Sell-in'
+
+  - name: ecommerce_net_sales
+    label: E-commerce net sales
+    description: Net sales of the E-commerce channel (online store).
+    type: simple
+    type_params:
+      measure: net_sales
+    filter: |
+      {{ Entity('channel') }} = 'E-commerce'
+
+  - name: ecommerce_share
+    label: E-commerce share
+    description: Share of net sales that came from E-commerce (0.30 = 30%).
+    type: ratio
+    type_params:
+      numerator: ecommerce_net_sales
+      denominator: net_sales
+
+  - name: avg_net_price
+    label: Average net price per unit
+    description: Net sales divided by units sold (weighted average net price per unit, in EUR).
+    type: ratio
+    type_params:
+      numerator: net_sales
+      denominator: units
+
+  - name: net_sales_prior_year
+    label: Net sales, prior year
+    description: Net sales of the same period one year earlier. Requires grouping by metric_time.
+    type: derived
+    type_params:
+      expr: net_sales_py
+      metrics:
+        - name: net_sales
+          offset_window: 1 year
+          alias: net_sales_py
+
+  - name: net_sales_yoy_growth
+    label: Net sales YoY growth
+    description: >
+      Year-over-year growth of net sales: net sales / net sales of the same period a year earlier - 1
+      (0.06 = +6%). Requires grouping by metric_time (e.g. metric_time__year).
+    type: derived
+    type_params:
+      expr: net_sales / net_sales_py - 1
+      metrics:
+        - name: net_sales
+        - name: net_sales
+          offset_window: 1 year
+          alias: net_sales_py

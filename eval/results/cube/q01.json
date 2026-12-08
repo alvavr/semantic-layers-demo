@@ -1,0 +1,22 @@
+{
+  "answer": "We sell in **12 countries**: United States, Australia, Japan, France, Brazil, Spain, United Kingdom, Portugal, Indonesia, Mexico, Peru and Chile.\n\nThis counts every country with recorded sales across all periods and channels in the sales data, with no filters. The list is ordered by net sales, highest first.",
+  "session_id": "9efe71f0-c3f4-4a54-9f9b-0cede14b2adc",
+  "cost_usd": 0.018576500000000003,
+  "num_turns": 3,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views, measures, dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\"],\"dimensions\":[\"sales_view.country\"],\"order\":{\"sales_view.net_sales\":\"desc\"}}'",
+      "description": "List countries with sales"
+    }
+  ],
+  "id": "q01",
+  "level": "L1",
+  "question": "How many countries do we sell in?",
+  "model": "sonnet"
+}

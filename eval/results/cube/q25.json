@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have the data to calculate gross margin for 2025. The semantic layer has no cost data (such as cost of goods sold), only net sales, units, average net price and budgeted sales.\n\nIf it helps, I can give you 2025 net sales (revenue after discounts), but that isn't margin. For gross margin, you'd need a source with product costs, possibly from Finance.",
+  "session_id": "d39337de-6a95-4dff-a56e-1146570cf164",
+  "cost_usd": 0.0119526,
+  "num_turns": 2,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q25",
+  "level": "L6",
+  "question": "What was our gross margin in 2025?",
+  "model": "sonnet"
+}

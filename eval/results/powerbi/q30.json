@@ -1,0 +1,35 @@
+{
+  "answer": "I don't have profit data, so I can't tell you what profit was in France in 2025. The SwellCo model has no cost, margin or profit information.\n\nI can give you **net sales** (after discounts) for France in 2025, or how those sales compared with budget or with 2024. None of these measures profit. For actual profit figures, you'd need a source that includes costs, such as your finance or accounting data.",
+  "session_id": "f7a833bd-0df6-4387-b6f7-08276b048d68",
+  "cost_usd": 0.031289000000000004,
+  "num_turns": 5,
+  "seconds": 10.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    }
+  ],
+  "id": "q30",
+  "level": "L6",
+  "question": "What was our profit in France in 2025?",
+  "model": "sonnet"
+}

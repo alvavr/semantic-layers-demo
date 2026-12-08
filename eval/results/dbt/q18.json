@@ -1,0 +1,26 @@
+{
+  "answer": "The average net price per surfboard in 2025 was **422.66**, from 7,430,866.93 in net sales over 17,581 boards.\n\n**Period and filters:** calendar year 2025, `product__is_surfboard = True`, all countries and channels (including wholesale). The output doesn't state a currency.",
+  "session_id": "46c660f8-0ce9-42f2-9978-d2476873e5f1",
+  "cost_usd": 0.0127722,
+  "num_turns": 4,
+  "seconds": 17.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics avg_net_price; cat ./mf | head -20; ./mf list metrics --help",
+      "description": "List dimensions for average net price"
+    },
+    {
+      "command": "./mf query --metrics avg_net_price,units,net_sales --group-by product__is_surfboard,product_line__category --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 4",
+      "description": "Query 2025 average net price by surfboard flag and category"
+    }
+  ],
+  "id": "q18",
+  "level": "L4",
+  "question": "What was the average net price per surfboard in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,47 @@
+{
+  "answer": "We sell in **12 countries**, all of which have sales in 2026:\n\n- **Europe (4):** France, Portugal, Spain, United Kingdom\n- **North America (1):** United States\n- **Latin America (4):** Brazil, Chile, Mexico, Peru\n- **Asia-Pacific (3):** Australia, Indonesia, Japan\n\nThis is based on net sales from January 2021 to November 2026, with no filters.",
+  "session_id": "88b4a568-a1fb-4122-91d2-4aa72696acc6",
+  "cost_usd": 0.053980600000000004,
+  "num_turns": 7,
+  "seconds": 15.4,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "request": {
+        "operation": "ListLocalInstances"
+      }
+    },
+    {
+      "request": {
+        "operation": "Connect",
+        "connectionString": "data source=localhost:51708;Application Name=MCP-PBIModeling"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "List"
+      }
+    },
+    {
+      "request": {
+        "operation": "Execute",
+        "resultMode": "Inline",
+        "query": "EVALUATE SUMMARIZECOLUMNS ( Market[Country], Market[Region], \"Net Sales\", [Net Sales], \"Net Sales 2026\", CALCULATE ( [Net Sales], 'Date'[Year] = 2026 ) )"
+      }
+    }
+  ],
+  "id": "q01",
+  "level": "L1",
+  "question": "How many countries do we sell in?",
+  "model": "sonnet"
+}

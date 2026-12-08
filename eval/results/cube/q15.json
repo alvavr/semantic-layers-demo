@@ -1,0 +1,22 @@
+{
+  "answer": "**North America had the best budget attainment in 2025, at 97.73%**, only about 0.01 points ahead of Latin America. No region reached its budget.\n\n| Region | Attainment | Net sales (EUR) | Budget (EUR) |\n|---|---|---|---|\n| **North America** | **97.73%** | 3,202,664 | 3,277,085 |\n| Latin America | 97.72% | 2,729,003 | 2,792,680 |\n| Asia-Pacific | 96.21% | 4,860,926 | 5,052,417 |\n| Europe | 95.90% | 4,504,942 | 4,697,756 |\n\nPeriod: January to December 2025, all countries, product lines and channels in the budget view. Attainment is actual net sales divided by budgeted net sales.",
+  "session_id": "44dd8c05-a4df-4786-af58-9f39703293c9",
+  "cost_usd": 0.0184068,
+  "num_turns": 3,
+  "seconds": 7.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List Cube views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"budget_view.budget_attainment\",\"budget_view.net_sales\",\"budget_view.budget\"],\"dimensions\":[\"budget_view.region\"],\"timeDimensions\":[{\"dimension\":\"budget_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}],\"order\":{\"budget_view.budget_attainment\":\"desc\"}}'",
+      "description": "Query 2025 budget attainment by region"
+    }
+  ],
+  "id": "q15",
+  "level": "L4",
+  "question": "Which region had the best budget attainment in 2025?",
+  "model": "sonnet"
+}

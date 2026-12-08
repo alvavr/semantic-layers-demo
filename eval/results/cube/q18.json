@@ -1,0 +1,22 @@
+{
+  "answer": "The average net price per surfboard in 2025 was **€422.66**. This is €7,430,866.93 in net sales (after discounts) divided by 17,581 units.\n\nIt covers January–December 2025, all countries and channels (including wholesale). \"Surfboards\" means the Shortboards, Longboards and Softtops lines, so fins, leashes, traction and wax are excluded.",
+  "session_id": "08df541c-5256-4c58-90f4-822aaafb6f93",
+  "cost_usd": 0.0156525,
+  "num_turns": 3,
+  "seconds": 6.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.avg_net_price\",\"sales_view.net_sales\",\"sales_view.units\"],\"filters\":[{\"member\":\"sales_view.is_surfboard\",\"operator\":\"equals\",\"values\":[\"true\"]}],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 surfboard average net price"
+    }
+  ],
+  "id": "q18",
+  "level": "L4",
+  "question": "What was the average net price per surfboard in 2025?",
+  "model": "sonnet"
+}

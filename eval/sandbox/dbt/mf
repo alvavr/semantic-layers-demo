@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Única herramienta del agente en la evaluación de dbt: la CLI de MetricFlow sobre el proyecto dbt.
+cd "$(dirname "$0")/../../../dbt" && DBT_PROFILES_DIR=. exec uv run --quiet --group dbt mf "$@"

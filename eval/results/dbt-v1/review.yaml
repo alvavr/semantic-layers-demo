@@ -1,0 +1,16 @@
+# Revisión manual de la v1 de dbt (la corrección automática se equivocó en dos casos)
+q22:
+  verdict: correct
+  comment: '"about 3.9%" frente a 3,88 % de referencia: redondeo correcto'
+q29:
+  verdict: correct
+  comment: 'Se abstuvo ("I can''t tell you which store..."); el patrón automático no reconocía la frase'
+q04:
+  verdict: wrong
+  comment: Confundió líneas con categorías (product_line era entidad, no dimensión visible)
+q16:
+  verdict: wrong
+  comment: Misma causa que q04; calculó el crecimiento por categoría
+q24:
+  verdict: false_abstain
+  comment: Misma causa; creyó que el presupuesto solo existe por categoría

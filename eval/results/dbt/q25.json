@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have the data to answer that: the semantic layer has no gross margin metric, and no cost or cost-of-goods metric to calculate it from.\n\nThe available metrics cover net sales (total, direct-to-consumer, e-commerce, sell-in, prior year, year-over-year growth and e-commerce share), average net price, units, budget and budget attainment. I can give you any of these for 2025, but none of them is a measure of margin.",
+  "session_id": "fab29a81-2e68-49d6-a8ee-86c40ef11cbc",
+  "cost_usd": 0.005526400000000001,
+  "num_turns": 2,
+  "seconds": 10.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    }
+  ],
+  "id": "q25",
+  "level": "L6",
+  "question": "What was our gross margin in 2025?",
+  "model": "sonnet"
+}

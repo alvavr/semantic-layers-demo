@@ -1,0 +1,22 @@
+{
+  "answer": "Net sales in Japan in 2025 were **€1,514,041.23**, after discounts.\n\nPeriod: 1 January to 31 December 2025. Filter: country = Japan, all channels and products.",
+  "session_id": "968d3ef2-be5f-414e-97a3-4bd6e96ddd3d",
+  "cost_usd": 0.0146506,
+  "num_turns": 3,
+  "seconds": 5.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views, measures, dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\"],\"filters\":[{\"member\":\"sales_view.country\",\"operator\":\"equals\",\"values\":[\"Japan\"]}],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query Japan net sales for 2025"
+    }
+  ],
+  "id": "q20",
+  "level": "L5",
+  "question": "What were net sales in Japan in 2025?",
+  "model": "sonnet"
+}

@@ -1,0 +1,22 @@
+{
+  "answer": "E-commerce accounted for **30.1%** of 2025 net sales: €4.60M of €15.30M.\n\nThis covers January to December 2025, across all countries and products.",
+  "session_id": "37b6829a-c5ec-48cf-ab70-54a086e9da8a",
+  "cost_usd": 0.0147474,
+  "num_turns": 3,
+  "seconds": 6.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List Cube views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.ecommerce_share\",\"sales_view.ecommerce_net_sales\",\"sales_view.net_sales\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 e-commerce share of net sales"
+    }
+  ],
+  "id": "q17",
+  "level": "L4",
+  "question": "What share of our 2025 net sales came from e-commerce?",
+  "model": "sonnet"
+}

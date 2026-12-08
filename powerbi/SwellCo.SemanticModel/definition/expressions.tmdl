@@ -1,0 +1,4 @@
+/// Folder with the Swell Co. Parquet files (data/parquet in the repository), ending with a backslash.
+expression ParquetFolder = "C:\semantic-layers-demo\data\parquet\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,91 @@
+cubes:
+  - name: sales
+    sql: "SELECT * FROM read_parquet('/data/parquet/fct_sales.parquet')"
+    description: >
+      Monthly sales of Swell Co. by country, product (SKU) and channel, from January 2021 to November 2026.
+      Amounts are net sales in EUR (after discounts). There is NO cost, margin, profit, customer, store, returns
+      or manufacturing data.
+    joins:
+      - name: markets
+        sql: "{CUBE}.country_code = {markets.country_code}"
+        relationship: many_to_one
+      - name: products
+        sql: "{CUBE}.sku = {products.sku}"
+        relationship: many_to_one
+      - name: channels
+        sql: "{CUBE}.channel = {channels.channel}"
+        relationship: many_to_one
+    dimensions:
+      - name: sale_key
+        sql: "{CUBE}.month || '|' || {CUBE}.country_code || '|' || {CUBE}.sku || '|' || {CUBE}.channel"
+        type: string
+        primary_key: true
+      - name: month
+        sql: month
+        type: time
+        description: Month of the sale (first day of the month).
+      - name: summer_season
+        sql: >
+          CASE
+            WHEN {markets.hemisphere} = 'Northern' AND month({CUBE}.month) BETWEEN 6 AND 8
+              THEN CAST(year({CUBE}.month) AS VARCHAR)
+            WHEN {markets.hemisphere} = 'Southern' AND month({CUBE}.month) = 12
+              THEN CAST(year({CUBE}.month) AS VARCHAR) || '/' || right(CAST(year({CUBE}.month) + 1 AS VARCHAR), 2)
+            WHEN {markets.hemisphere} = 'Southern' AND month({CUBE}.month) IN (1, 2)
+              THEN CAST(year({CUBE}.month) - 1 AS VARCHAR) || '/' || right(CAST(year({CUBE}.month) AS VARCHAR), 2)
+          END
+        type: string
+        description: >
+          Summer season, which depends on the hemisphere. Northern: June to August, labeled by year (e.g. '2025').
+          Southern: December to February, labeled across years (e.g. '2024/25' = December 2024 to February 2025).
+    measures:
+      - name: net_sales
+        sql: net_sales
+        type: sum
+        description: >
+          Net sales in EUR, after discounts. Also called revenue or sales. This is NOT profit or margin: costs are
+          not available.
+      - name: units
+        sql: units
+        type: sum
+        description: Number of units sold.
+      - name: dtc_net_sales
+        sql: net_sales
+        type: sum
+        filters:
+          - sql: "{CUBE}.channel IN ('Retail', 'E-commerce')"
+        description: Net sales of the direct-to-consumer (DTC) channels, Retail and E-commerce.
+      - name: sell_in_net_sales
+        sql: net_sales
+        type: sum
+        filters:
+          - sql: "{CUBE}.channel = 'Wholesale'"
+        description: Net sales of the Wholesale channel (sell-in to independent surf shops).
+      - name: ecommerce_net_sales
+        sql: net_sales
+        type: sum
+        filters:
+          - sql: "{CUBE}.channel = 'E-commerce'"
+        description: Net sales of the E-commerce channel (online store).
+      - name: ecommerce_share
+        sql: "{ecommerce_net_sales} / NULLIF({net_sales}, 0)"
+        type: number
+        description: Share of net sales that came from E-commerce (0.30 = 30%).
+      - name: avg_net_price
+        sql: "{net_sales} / NULLIF({units}, 0)"
+        type: number
+        description: Net sales divided by units sold (weighted average net price per unit, in EUR).
+      - name: net_sales_prior_year
+        multi_stage: true
+        sql: "{net_sales}"
+        type: number
+        time_shift:
+          - interval: 1 year
+            type: prior
+        description: Net sales of the same period one year earlier. Use it with a time dimension and granularity.
+      - name: net_sales_yoy_growth
+        multi_stage: true
+        sql: "{net_sales} / NULLIF({net_sales_prior_year}, 0) - 1"
+        type: number
+        description: >
+          Year-over-year growth of net sales (0.06 = +6%). Use it with the month time dimension at year granularity.

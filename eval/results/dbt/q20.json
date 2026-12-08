@@ -1,0 +1,22 @@
+{
+  "answer": "Net sales in Japan in 2025 were **1,514,041.23**.\n\nPeriod: calendar year 2025 (by `metric_time`). Filter: market country = Japan, all channels and product categories.",
+  "session_id": "8ce96ed7-7032-4f1e-8788-f184adbd484e",
+  "cost_usd": 0.0078888,
+  "num_turns": 3,
+  "seconds": 11.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by market__country --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --decimals 2",
+      "description": "Query 2025 net sales by country"
+    }
+  ],
+  "id": "q20",
+  "level": "L5",
+  "question": "What were net sales in Japan in 2025?",
+  "model": "sonnet"
+}

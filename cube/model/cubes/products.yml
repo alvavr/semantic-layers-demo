@@ -1,0 +1,30 @@
+cubes:
+  - name: products
+    sql: "SELECT * FROM read_parquet('/data/parquet/dim_product.parquet')"
+    description: Products (SKUs) sold by Swell Co.
+    dimensions:
+      - name: sku
+        sql: sku
+        type: string
+        primary_key: true
+        public: true
+      - name: product_name
+        sql: product_name
+        type: string
+        description: Product name, e.g. "Shortboard Pro 6'0", 'Fullsuit 4/3'.
+      - name: product_line
+        sql: product_line
+        type: string
+        description: >
+          Product line: Shortboards, Longboards, Softtops, Fins & Leashes, Traction & Wax (hardgoods);
+          Wetsuits, Boardshorts, Apparel (softgoods).
+      - name: category
+        sql: category
+        type: string
+        description: Hardgoods (surfboards, fins, leashes, traction and wax) or Softgoods (wetsuits, boardshorts, apparel).
+      - name: is_surfboard
+        sql: "{CUBE}.product_line IN ('Shortboards', 'Longboards', 'Softtops')"
+        type: boolean
+        description: >
+          True for surfboards: the Shortboards, Longboards and Softtops lines. Fins, leashes, traction and wax are
+          hardgoods but NOT surfboards.

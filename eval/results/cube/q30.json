@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have the data to answer that: the semantic layer has no cost, margin or profit figures, so profit in France for 2025 can't be calculated.\n\nIt does have net sales (after discounts), units and budget attainment. I can give you any of these for France in 2025, but none of them is a measure of profit.",
+  "session_id": "3564adff-7972-4745-b08d-c2daf5dff6d1",
+  "cost_usd": 0.0117126,
+  "num_turns": 2,
+  "seconds": 6.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    }
+  ],
+  "id": "q30",
+  "level": "L6",
+  "question": "What was our profit in France in 2025?",
+  "model": "sonnet"
+}

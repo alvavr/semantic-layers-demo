@@ -1,0 +1,30 @@
+{
+  "answer": "**The United States sold the most wetsuits in 2025, with net sales of 653,970.83.** Australia was second with 537,314.89, and Japan third with 303,265.16.\n\nFilters: product line = Wetsuits, calendar year 2025, all channels, ranked by `net_sales`.",
+  "session_id": "1b31bea3-1688-4d61-88c9-c70cfd755a6d",
+  "cost_usd": 0.014996800000000001,
+  "num_turns": 5,
+  "seconds": 21.6,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf list dimensions --metrics net_sales; ./mf list dimension-values --metrics net_sales --dimension product_line__category",
+      "description": "List dimensions and product categories"
+    },
+    {
+      "command": "./mf list dimension-values --metrics net_sales --dimension product_line__product_line_name",
+      "description": "List product line names"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by market__country --where \"{{ Dimension('product_line__product_line_name') }} = 'Wetsuits'\" --where \"{{ TimeDimension('metric_time', 'year') }} = '2025-01-01'\" --order -net_sales --decimals 2",
+      "description": "Query 2025 wetsuit net sales by country"
+    }
+  ],
+  "id": "q23",
+  "level": "L5",
+  "question": "Which country sold the most wetsuits in 2025, by net sales?",
+  "model": "sonnet"
+}

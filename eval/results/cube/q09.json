@@ -1,0 +1,22 @@
+{
+  "answer": "In 2025, hardgoods net sales were **€9,679,503** (after discounts), from **104,939 units**.\n\nPeriod: 1 January to 31 December 2025. Filter: category = Hardgoods (surfboards, fins, leashes, traction and wax), across all countries and channels, including wholesale.",
+  "session_id": "7a6ea74e-7a58-40e7-9052-5c354de919fa",
+  "cost_usd": 0.0156484,
+  "num_turns": 3,
+  "seconds": 6.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List semantic layer views and members"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\",\"sales_view.units\"],\"filters\":[{\"member\":\"sales_view.category\",\"operator\":\"equals\",\"values\":[\"Hardgoods\"]}],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}]}'",
+      "description": "Query 2025 hardgoods sales and units"
+    }
+  ],
+  "id": "q09",
+  "level": "L3",
+  "question": "How much hardgoods did we sell in 2025?",
+  "model": "sonnet"
+}

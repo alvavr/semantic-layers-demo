@@ -1,0 +1,22 @@
+{
+  "answer": "**Net sales by region, 2025** (1 January to 31 December 2025, all countries, channels and products, in EUR after discounts):\n\n| Region | Net sales (EUR) | Share |\n|---|---:|---:|\n| Asia-Pacific | 4,860,926 | 31.8% |\n| Europe | 4,504,942 | 29.4% |\n| North America | 3,202,664 | 20.9% |\n| Latin America | 2,729,003 | 17.8% |\n| **Total** | **15,297,535** | **100%** |",
+  "session_id": "fd1020d2-8a27-4310-9b9f-d41a74207b55",
+  "cost_usd": 0.0168202,
+  "num_turns": 3,
+  "seconds": 7.2,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./cube meta",
+      "description": "List Cube views, measures and dimensions"
+    },
+    {
+      "command": "./cube query '{\"measures\":[\"sales_view.net_sales\"],\"dimensions\":[\"sales_view.region\"],\"timeDimensions\":[{\"dimension\":\"sales_view.month\",\"dateRange\":[\"2025-01-01\",\"2025-12-31\"]}],\"order\":{\"sales_view.net_sales\":\"desc\"}}'",
+      "description": "Query 2025 net sales by region"
+    }
+  ],
+  "id": "q05",
+  "level": "L2",
+  "question": "Show me net sales by region in 2025.",
+  "model": "sonnet"
+}

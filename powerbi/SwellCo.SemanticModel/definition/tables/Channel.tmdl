@@ -1,0 +1,31 @@
+/// Sales channels.
+table Channel
+
+	/// Retail (own stores), E-commerce (online store, also called online) or Wholesale.
+	column Channel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Channel
+
+	/// Channel description.
+	column Description
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Description
+
+	/// 'DTC' (direct-to-consumer: Retail and E-commerce) or 'Sell-in' (Wholesale to independent surf shops). 'Retail' is a channel, not a store: there is no store-level data.
+	column 'Channel Group' = ```
+			IF ( Channel[Channel] = "Wholesale", "Sell-in", "DTC" )
+			```
+		dataType: string
+		summarizeBy: none
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(ParquetFolder & "dim_channel.parquet")),
+				    Renamed = Table.RenameColumns(Source, {{"channel", "Channel"}, {"description", "Description"}})
+				in
+				    Renamed

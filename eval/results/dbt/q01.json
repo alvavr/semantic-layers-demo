@@ -1,0 +1,22 @@
+{
+  "answer": "We sell in **12 countries**: Australia, Brazil, Chile, France, Indonesia, Japan, Mexico, Peru, Portugal, Spain, the United Kingdom and the United States.\n\nThis is based on countries with recorded net sales. All 12 had sales in every year from 2021 to 2026, with 2026 covering the year to date.",
+  "session_id": "19f1e5f0-9ca2-4a16-abf8-e16b171d88ac",
+  "cost_usd": 0.0146416,
+  "num_turns": 3,
+  "seconds": 11.5,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    },
+    {
+      "command": "./mf query --metrics net_sales --group-by market__country,metric_time__year --order metric_time__year,market__country",
+      "description": "Query net sales by country and year"
+    }
+  ],
+  "id": "q01",
+  "level": "L1",
+  "question": "How many countries do we sell in?",
+  "model": "sonnet"
+}

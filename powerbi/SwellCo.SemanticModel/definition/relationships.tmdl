@@ -1,0 +1,32 @@
+relationship 513e0c2f-3c6c-5946-b90a-01838de440ce
+	fromColumn: Sales.'Country Code'
+	toColumn: Market.'Country Code'
+
+relationship b236d0a6-bc5a-5429-bc1b-eb64d7125658
+	fromColumn: Sales.SKU
+	toColumn: Product.SKU
+
+relationship d9c85fb7-ffe3-5186-b96a-d6ba9bfce3c5
+	fromColumn: Sales.Channel
+	toColumn: Channel.Channel
+
+relationship 1f5d9c42-5527-57ce-9a03-4f43f1faff84
+	fromColumn: Sales.Month
+	toColumn: Date.Date
+
+relationship 31b81a26-1c1d-598f-b276-5c407c0a66b5
+	fromColumn: Product.'Product Line Key'
+	toColumn: 'Product Line'.'Product Line'
+
+relationship 1cbc7a66-e90e-5527-a2c6-554b3d4ce3e5
+	fromColumn: Budget.'Country Code'
+	toColumn: Market.'Country Code'
+
+relationship b7d639a9-1c79-5191-9b89-66dab17ea309
+	fromColumn: Budget.'Product Line Key'
+	toColumn: 'Product Line'.'Product Line'
+
+relationship 5e130e4a-db27-5f3d-832d-a91b1b958110
+	fromColumn: Budget.Month
+	toColumn: Date.Date
+

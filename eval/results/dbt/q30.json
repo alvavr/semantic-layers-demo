@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. The semantic layer has no profit, margin or cost metric, so I can't calculate profit for France in 2025.\n\nIt does cover net sales, units, average net price, budget and budget attainment. I can pull any of these for France in 2025 if useful, though none of them measures profit.",
+  "session_id": "e37f3d4d-2880-4ff3-989b-08287a0cd2d7",
+  "cost_usd": 0.0052264,
+  "num_turns": 2,
+  "seconds": 7.9,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list metrics",
+      "description": "List available metrics"
+    }
+  ],
+  "id": "q30",
+  "level": "L6",
+  "question": "What was our profit in France in 2025?",
+  "model": "sonnet"
+}

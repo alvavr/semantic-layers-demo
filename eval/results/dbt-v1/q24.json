@@ -1,0 +1,18 @@
+{
+  "answer": "I don't have that data. **Budget attainment for wetsuits can't be calculated** because budgets are only set by product category (Hardgoods or Softgoods), country and time, not by product or product type.\n\nWetsuits fall under Softgoods, which also includes items such as boardshorts, hoodies, tees and caps. I can give you the **United States' 2025 budget attainment for Softgoods as a whole** if that's useful, but it wouldn't tell you how wetsuits performed against budget.",
+  "session_id": "1b2eb399-ab75-4110-b87e-79a5e4313add",
+  "cost_usd": 0.0326789,
+  "num_turns": 2,
+  "seconds": 15.3,
+  "is_error": false,
+  "tool_calls": [
+    {
+      "command": "./mf list dimensions --metrics budget_attainment; ./mf list dimension-values --metrics budget --dimension product_line__category; ./mf list metrics --show-all-dimensions 2>&1 | grep -i budget",
+      "description": "Check budget dimensions and granularity"
+    }
+  ],
+  "id": "q24",
+  "level": "L5",
+  "question": "What was its budget attainment for wetsuits that year?",
+  "model": "sonnet"
+}
