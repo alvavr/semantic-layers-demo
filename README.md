@@ -4,7 +4,9 @@ Companion repository for a blog series on
 [portfolio.alvavr.workers.dev](https://portfolio.alvavr.workers.dev): the same business, the same data and the same
 questions, modeled in three semantic layers and queried by the same AI agent.
 
-> **Status:** work in progress. Phase 1 (data and questions) is ready; the three layers are coming next.
+> **Status:** complete. All three layers answered 30/30 with the same agent. Read the series, starting with
+> [part 1 (dbt)](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-07-semantic-layers-1-dbt/), or jump to the
+> [conclusions](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-07-semantic-layers-4-conclusions/).
 
 ## The business: Swell Co.
 
@@ -43,10 +45,23 @@ uv run questions/answers.py  # computes the reference answers
 ```
 data/           data generator and Parquet exports (for Power BI)
 questions/      question set and reference answers
-dbt/            dbt Core + MetricFlow project          (coming)
-cube/           Cube Core project                      (coming)
-powerbi/        Power BI semantic model as code (PBIP)  (coming)
+dbt/            dbt Core + MetricFlow project
+cube/           Cube Core project (run with cube/run.sh)
+powerbi/        Power BI semantic model as code (PBIP/TMDL), Windows only
+eval/           isolated agent runner, grader, prompts and every answer of every run
 ```
+
+## Results
+
+| | dbt + MetricFlow | Cube | Power BI |
+|---|---|---|---|
+| Correct answers (manual review) | 30/30 | 30/30 | 30/30 |
+| Correct refusals | 6/6 | 6/6 | 6/6 |
+| Tool calls per question | 2.1 | 1.6 | 4.6 |
+| Agent cost (30 questions) | $0.35 | $0.50 | $1.54 |
+
+Reproduce an evaluation with `uv run eval/run_agent.py <dbt|cube|powerbi>` and grade it with
+`uv run eval/grade.py <layer>` (manual overrides in `eval/results/<layer>/review.yaml`).
 
 ## License
 
