@@ -1,0 +1,20 @@
+# A beginner-friendly dbt project on the Swell Co. data (see ../data/generate.py).
+# Layers: sources (raw tables) → staging (clean, 1:1 with sources) → intermediate (joins, business logic) → marts.
+name: swellco_tutorial
+version: "1.0.0"
+profile: swellco_tutorial
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  swellco_tutorial:
+    staging:
+      +materialized: view      # cheap, always up to date
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table     # what BI tools and people query: built once per run

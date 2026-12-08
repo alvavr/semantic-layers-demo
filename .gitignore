@@ -15,3 +15,8 @@ cube/.env
 # Power BI Desktop (local files)
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
+# dbt tutorial
+dbt-tutorial/target/
+dbt-tutorial/dbt_packages/
+dbt-tutorial/logs/
+dbt-tutorial/.user.yml

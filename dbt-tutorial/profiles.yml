@@ -1,0 +1,10 @@
+# Connection profile. dbt builds everything in the "tutorial" schema of the same DuckDB file,
+# without touching the raw tables ("main" schema) or the semantic-layer project ("marts" schema).
+swellco_tutorial:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/swellco.duckdb
+      schema: tutorial
+      threads: 4
