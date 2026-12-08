@@ -34,7 +34,7 @@ LAYERS = {
 
 def ask(layer: str, question: str, model: str, resume: str | None) -> dict:
     allowed, mcp = LAYERS[layer]
-    prompt = (EVAL / "prompts" / "common.md").read_text() + (EVAL / "prompts" / f"{layer}.md").read_text()
+    prompt = (EVAL / "prompts" / "common.md").read_text(encoding="utf-8") + (EVAL / "prompts" / f"{layer}.md").read_text(encoding="utf-8")
     cmd = [
         shutil.which("claude") or "claude", "-p", question,
         "--model", model,
@@ -79,7 +79,7 @@ def main() -> None:
     ap.add_argument("--model", default="sonnet")
     args = ap.parse_args()
 
-    questions = yaml.safe_load((ROOT / "questions" / "questions.yaml").read_text())
+    questions = yaml.safe_load((ROOT / "questions" / "questions.yaml").read_text(encoding="utf-8"))
     only = set(args.only.split(",")) if args.only else None
     out_dir = EVAL / "results" / args.layer
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -91,12 +91,12 @@ def main() -> None:
         resume = sessions.get(q.get("follows")) if q.get("follows") else None
         if q.get("follows") and not resume:
             # una pregunta de seguimiento sin su conversación previa: se reconstruye la cadena
-            prev = json.loads((out_dir / f'{q["follows"]}.json').read_text())
+            prev = json.loads((out_dir / f'{q["follows"]}.json').read_text(encoding="utf-8"))
             resume = prev["session_id"]
         r = ask(args.layer, q["question"], args.model, resume)
         sessions[q["id"]] = r["session_id"]
         r.update({"id": q["id"], "level": q["level"], "question": q["question"], "model": args.model})
-        (out_dir / f'{q["id"]}.json').write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n")
+        (out_dir / f'{q["id"]}.json').write_text(json.dumps(r, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f'{q["id"]} {r["seconds"]:>6}s  {r["answer"][:110]!r}', flush=True)
 
 

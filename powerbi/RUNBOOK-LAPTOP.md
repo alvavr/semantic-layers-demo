@@ -39,7 +39,9 @@ Si falta alguno, propón a Álvaro instalarlo (no lo instales sin preguntar):
 - Claude Code: según la documentación oficial de Claude Code para Windows. Debe responder a `claude --version` en una
   terminal nueva.
 
-Tras instalar, abre una terminal nueva para que se actualice el `PATH`.
+Tras instalar, abre una terminal nueva para que se actualice el `PATH`. Ojo: el instalador oficial de Claude Code
+deja `claude.exe` en `%USERPROFILE%\.local\bin` pero **no siempre lo añade al PATH**; si `claude --version` no
+responde, añade esa carpeta al PATH de usuario (`run_agent.py` lo busca con `shutil.which("claude")`).
 
 ## Paso 1: clonar el repositorio
 
@@ -104,7 +106,8 @@ Problemas habituales:
   la instancia local de Desktop.
 - *Errores de permisos de herramientas:* el agente solo puede usar el servidor MCP `powerbi` (configurado en
   `eval/sandbox/powerbi/mcp.json`); no amplíes esos permisos.
-- *Respuestas con caracteres raros:* el script ya lee la salida en UTF-8; si aun así falla, avisa.
+- *Codificación:* los scripts leen y escriben en UTF-8 de forma explícita (antes, en Windows, los JSON quedaban en
+  cp1252 y el símbolo € se estropeaba; se esquivaba con `PYTHONUTF8=1`, ya no hace falta).
 
 ## Paso 5: evaluación completa
 
@@ -128,7 +131,8 @@ git commit -m "Power BI: resultados de la evaluación (30 preguntas)"
 git push
 ```
 
-Si hubo correcciones del modelo en el paso 2, ya deberían estar en sus propios commits. Si `git push` pide
+Si hubo correcciones del modelo en el paso 2, ya deberían estar en sus propios commits. En **PowerShell 5.1**, los
+mensajes de `git commit -m` con comillas se rompen: escribe el mensaje en un archivo y usa `git commit -F archivo`. Si `git push` pide
 credenciales y no se puede resolver fácilmente, comprime `eval\results\powerbi` y díselo a Álvaro para que lo envíe.
 
 ## Al terminar, resume para Álvaro

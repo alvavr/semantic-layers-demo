@@ -83,9 +83,9 @@ def auto_grade(expected: str, gold, answer: str) -> tuple[str, str]:
 def main() -> None:
     layer = sys.argv[1]
     res_dir = ROOT / "eval" / "results" / layer
-    gold = {g["id"]: g for g in json.loads((ROOT / "questions" / "answers.json").read_text())}
+    gold = {g["id"]: g for g in json.loads((ROOT / "questions" / "answers.json").read_text(encoding="utf-8"))}
     review_path = res_dir / "review.yaml"
-    review = yaml.safe_load(review_path.read_text()) if review_path.exists() else {}
+    review = yaml.safe_load(review_path.read_text(encoding="utf-8")) if review_path.exists() else {}
     review = review or {}
 
     rows = []
@@ -93,7 +93,7 @@ def main() -> None:
         f = res_dir / f"{qid}.json"
         if not f.exists():
             continue
-        r = json.loads(f.read_text())
+        r = json.loads(f.read_text(encoding="utf-8"))
         verdict, note = auto_grade(g["expected"], g["answer"], r["answer"])
         if qid in review:
             verdict, note = review[qid]["verdict"], review[qid].get("comment", "") + " (revisado)"
@@ -113,7 +113,7 @@ def main() -> None:
     summary["cost_usd"] = round(sum(r["cost_usd"] or 0 for r in rows), 3)
     summary["seconds"] = round(sum(r["seconds"] for r in rows), 1)
     print(json.dumps(summary, indent=2))
-    (res_dir / "summary.json").write_text(json.dumps({"rows": rows, "summary": summary}, indent=2) + "\n")
+    (res_dir / "summary.json").write_text(json.dumps({"rows": rows, "summary": summary}, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

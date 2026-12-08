@@ -25,7 +25,7 @@ def plain(v):
 
 
 def main() -> None:
-    questions = yaml.safe_load((HERE / "questions.yaml").read_text())
+    questions = yaml.safe_load((HERE / "questions.yaml").read_text(encoding="utf-8"))
     con = duckdb.connect(str(DB), read_only=True)
     out = []
     for q in questions:
@@ -39,7 +39,7 @@ def main() -> None:
         out.append(entry)
         shown = entry["answer"] if entry["answer"] is None or len(entry["answer"]) <= 4 else entry["answer"][:4] + ["…"]
         print(f'{q["id"]} {q["level"]} {q["question"][:58]:58s} → {shown}')
-    (HERE / "answers.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+    (HERE / "answers.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
