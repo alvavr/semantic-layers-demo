@@ -5,8 +5,8 @@ Companion repository for a blog series on
 questions, modeled in three semantic layers and queried by the same AI agent.
 
 > **Status:** complete. All three layers answered 30/30 with the same agent. Read the series, starting with
-> [part 1 (dbt)](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-07-semantic-layers-1-dbt/), or jump to the
-> [conclusions](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-07-semantic-layers-4-conclusions/).
+> [part 1 (dbt)](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-08-semantic-layers-1-dbt/), or jump to the
+> [conclusions](https://portfolio.alvavr.workers.dev/blog/posts/2026-12-08-semantic-layers-4-conclusions/).
 
 ## The business: Swell Co.
 
