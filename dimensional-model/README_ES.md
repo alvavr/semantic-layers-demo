@@ -1,0 +1,205 @@
+# Un modelo dimensional completo con dbt: un esquema en estrella con 500 millones de filas
+
+Un esquema en estrella Kimball sobre las ventas de Swell Co. (la marca de surf ficticia de este repositorio),
+construido con dbt Core + DuckDB en un mini PC y escalado hasta **500 millones de líneas de venta**. No es un
+juguete: reproduce los problemas que hacen difíciles los modelos dimensionales en la vida real (datos que llegan
+tarde, cambios retroactivos, duplicados, claves que no pueden cambiar nunca) y muestra cómo resolver y **testear**
+cada uno en dbt. También mide el trade-off entre las claves subrogadas enteras de Kimball y las claves hash que son
+lo habitual en los proyectos dbt.
+
+> English version (principal): [README.md](README.md). Comandos exactos, tiempos y tamaños: [RESULTS.md](RESULTS.md).
+
+```
+raw (sistema origen, scripts/generate.py)        staging (vistas)           marts
+  markets, channels, customers,          →   dedup, nulos       →   dim_date            (estática, generada)
+  product_versions (fechas efectivas),                               dim_market          (tipo 1)
+  sales (500M líneas), budget                                        dim_channel         (tipo 1)
+  todas las tablas tienen updated_at                                 dim_customer        (tipo 1 + miembros inferidos)
+                                                                     dim_product         (SCD tipo 2)
+                                                                     dim_product_line    (rollup reducido)
+                                                                     fct_sales           (grano línea, 500M filas)
+                                                                     fct_budget          (mes x mercado x línea x canal)
+```
+
+## El esquema en estrella
+
+| Tabla | Tipo | Clave subrogada | Clave natural | Notas |
+|---|---|---|---|---|
+| `dim_date` | estática, generada con `generate_series` | `date_id` = aaaammdd | `date` | 2020-2027 + miembro desconocido |
+| `dim_market` | tipo 1 | `market_id` | `country_code` | país → región, hemisferio |
+| `dim_channel` | tipo 1 | `channel_id` | `channel_code` | Retail, E-commerce, Wholesale |
+| `dim_customer` | tipo 1 + miembros inferidos | `customer_id` | `customer_code` | 1M de clientes a escala completa; -2 = venta anónima |
+| `dim_product` | **SCD tipo 2** | `product_id` (uno por versión) | `sku` (+ `valid_from` por versión) | ~1.800 SKUs, ~6.500 versiones: cambios de precio y una reorganización de líneas |
+| `dim_product_line` | rollup reducido de `dim_product` | `product_line_id` | `product_line` | el grano del presupuesto |
+| `fct_sales` | hecho transaccional, incremental | `sales_line_id` (degenerada) | | 5 claves enteras + 4 medidas aditivas |
+| `fct_budget` | hecho periódico a un grano más grueso | (fecha, mercado, línea, canal) | | drill-across con `fct_sales` mediante atributos conformados |
+
+La tabla de hechos guarda **solo claves subrogadas enteras y medidas numéricas aditivas** (`units`, `gross_amount`,
+`discount_amount`, `sales_amount`). Dos excepciones, a propósito: `sales_line_id` (una dimensión degenerada: el número
+de línea del origen, necesario como clave de merge de la carga incremental) y dos columnas de auditoría,
+`source_updated_at` (la marca de agua del incremental) y `_loaded_at` (la ejecución de dbt que escribió la fila). El
+benchmark mide también el hecho sin ellas.
+
+Cada dimensión tiene un **miembro desconocido** con clave `-1` (y `dim_customer` un miembro "no aplica" `-2` para
+ventas anónimas). Un hecho cuya clave natural no cruza se carga con `-1` en lugar de perderse (inner join) o quedarse
+a nulo (desaparecería de los filtros del BI y descuadraría los totales). Un test comprueba que cada dimensión tiene
+exactamente un miembro desconocido.
+
+## Decisiones de diseño
+
+### 1. Claves subrogadas enteras que no cambian nunca
+
+La regla de Kimball es que el hecho referencia a las dimensiones con claves enteras sin significado. Los proyectos dbt
+suelen hacer otra cosa: `dbt_utils.generate_surrogate_key()`, un hash MD5 de la clave natural guardado como texto de
+32 caracteres. Los hashes son cómodos: se calculan a partir de la propia fila, sin estado y sin lookup, así que el
+modelo dbt sigue siendo un `select` puro. Los enteros necesitan **estado** (¿qué ids existen ya?), y dbt está pensado
+para modelos sin estado.
+
+Este proyecto muestra cómo tener claves Kimball en dbt igualmente: cada dimensión es un modelo **incremental** que
+
+1. lee solo las filas del origen cambiadas desde la última ejecución (`updated_at > max(source_updated_at)` en
+   `{{ this }}`);
+2. busca la clave que ya tiene cada clave natural en `{{ this }}` y la conserva;
+3. a las claves naturales nuevas les da `max(clave existente) + row_number()`, ordenado por la clave natural
+   (determinista);
+4. escribe solo esas filas (`delete+insert` sobre la clave subrogada).
+
+Así un id, una vez asignado, no cambia nunca, y el hecho puede guardarlo con seguridad. La macro está en
+[macros/keys.sql](macros/keys.sql):
+
+```sql
+{{ stable_key('customer_id', 'e.customer_id', 'c.customer_code') }}
+-- coalesce(e.customer_id,
+--          (select coalesce(max(customer_id), 0) from {{ this }})
+--          + row_number() over (partition by e.customer_id is null order by c.customer_code))::INTEGER
+```
+
+El precio del estado: **una dimensión no se puede reconstruir desde cero** sin reconstruir los hechos, porque los ids
+podrían asignarse de otra forma. Por eso las dimensiones tienen `full_refresh: false`: `dbt build --full-refresh` no
+las toca (para reconstruir todo, se borra el fichero DuckDB). Ese es el trade-off real de Kimball: la asignación de
+claves forma parte de la historia del almacén, como una secuencia en una base de datos.
+
+¿Por qué molestarse? Porque la clave se guarda en la tabla más grande, una vez por fila. Ver el benchmark: con 500M
+de filas las claves enteras ocupan varias veces menos que los hashes y los joins son más rápidos. Y porque una clave
+entera puede apuntar a una **versión SCD2**, a un **miembro inferido** o al **miembro desconocido**, cosa que un hash
+de la clave natural no puede hacer sin los mismos lookups.
+
+`dim_date` es la excepción aceptada: `date_id` es una clave entera "inteligente" (20261130), porque las fechas no
+cambian.
+
+### 2. SCD tipo 2 a partir de fechas efectivas de negocio (y cambios retroactivos)
+
+El origen guarda los atributos de producto en `product_versions`, cada uno con una fecha efectiva **de negocio**
+(`effective_from`) y el momento en que se escribió (`updated_at`). El snapshot habitual de dbt construye la historia a
+partir del momento en que *se ejecutó* el snapshot (fecha de carga). Eso falla en cuanto un cambio se registra tarde:
+si el 20-11-2026 el equipo de precios registra un precio que cambió el 01-03-2025, un snapshot abre una versión el
+20-11-2026 y ocho meses de ventas siguen apuntando al precio equivocado.
+
+`dim_product` construye los rangos de validez a partir de las fechas de negocio:
+
+- las versiones se identifican por `(sku, valid_from)`; `valid_to` es el `valid_from` de la versión siguiente
+  (exclusivo), o 9999-12-31; `is_current` = la versión abierta;
+- en cada ejecución se recalcula **toda la historia de cada SKU cambiado** (es pequeña) y se compara con lo que hay en
+  la tabla; solo se escriben las versiones nuevas y las que han cambiado su `valid_to` o sus atributos, conservando
+  sus ids;
+- un **cambio retroactivo** (una versión nueva con fecha efectiva en el pasado) inserta una fila nueva y acorta el
+  `valid_to` de la versión anterior; una **corrección** (mismo `effective_from`, `updated_at` más nuevo) actualiza la
+  versión en su sitio, con el mismo `product_id`.
+
+Los hechos tienen que seguirle: `fct_sales` busca la versión del producto vigente en la **fecha de venta** (un join
+por rango `sale_date >= valid_from and sale_date < valid_to`) y, en cada ejecución incremental, **re-asigna la
+clave** de los hechos existentes de los SKUs cuyas versiones se han reescrito (los conoce porque
+`dim_product._loaded_at` es posterior a la última carga del hecho), desde la fecha afectada más antigua. Lo hace desde
+el propio hecho (hecho → versión antigua → SKU → versión correcta), sin volver a leer el origen de 500M de filas.
+
+La demo: WS-001-001 recibe, en el lote 1, una versión efectiva el 01-03-2025 con un precio un 20% más bajo. Antes del
+lote 1 tenía cuatro versiones; después, cinco, y las ventas entre el 01-03-2025 y el 11-01-2026 pasaron de la versión
+3 a la nueva (ver [RESULTS.md](RESULTS.md)). Un test singular,
+`assert_sales_point_to_product_version_valid_on_sale_date`, falla si alguna venta apunta a una versión que no estaba
+vigente en su fecha: es justo el error que introduciría en silencio una dimensión basada en snapshots.
+
+### 3. Cargas incrementales por timestamp
+
+Todas las tablas del origen tienen `updated_at`. Cada modelo incremental procesa `updated_at > max(updated_at ya
+cargado)`. La marca de agua es el timestamp **del origen**, no la fecha de negocio, así que:
+
+- los **hechos que llegan tarde** (una venta de octubre que llega al origen en noviembre) se recogen, y se les asigna
+  la versión de producto vigente en su fecha de venta, no la de hoy;
+- las **correcciones** de líneas antiguas (el mismo `sales_line_id` reenviado con un `updated_at` más nuevo, aunque
+  sea años después) sustituyen a la fila antigua (`delete+insert` sobre `sales_line_id`);
+- los **duplicados** del origen (la misma línea enviada dos veces) se eliminan dentro del lote con
+  `qualify row_number() over (partition by sales_line_id order by updated_at desc) = 1`. Deduplicar solo el lote (no
+  el origen de 500M de filas) es lo que mantiene barata la ejecución incremental; un test de conciliación
+  (`assert_fact_reconciles_with_source`) comprueba que el hecho tiene cada línea distinta del origen exactamente una
+  vez y el mismo importe total.
+
+Limitación, dicha claramente: una marca de agua por timestamp asume que el origen escribe `updated_at` en orden de
+commit. Una fila confirmada tarde con un timestamp más antiguo se perdería. Los pipelines reales añaden un margen de
+solape (`updated_at > marca - interval '1 hour'`, inocuo con `delete+insert`) o usan CDC. Tampoco se tratan los
+borrados en origen (harían falta borrados lógicos o CDC).
+
+### 4. Dimensiones que llegan tarde: dos patrones
+
+- **Miembros inferidos** (`dim_customer`). Una venta puede referenciar a un cliente cuyo registro maestro aún no ha
+  llegado. `int_sales_customer_codes` guarda cada código de cliente visto en las ventas; `dim_customer` inserta los no
+  vistos como filas inferidas (`is_inferred = true`, atributos provisionales) con su `customer_id` definitivo. Cuando
+  llega el registro real, se sobrescribe la misma fila: los hechos no hay que tocarlos nunca. Un test `warn` mantiene
+  visibles los miembros inferidos.
+- **Miembro desconocido + reintento** (`dim_product`). Las ventas de tres SKUs nuevos (`SB-NEW-00x`) llegan antes que
+  los productos. Se cargan con `product_id = -1`, y cada ejecución incremental vuelve a leer del origen las líneas de
+  los hechos que siguen con alguna clave `-1`. Cuando llegan los productos (lote 1), esos hechos reciben su clave real.
+  Un test `warn` falla si más del 0,1% del importe de ventas está en el producto desconocido.
+
+### 5. Presupuesto a un grano más grueso
+
+El presupuesto se planifica por mes, país, **línea de producto** y canal. Su hecho no puede usar `product_id` (no
+existe a ese grano), así que usa una **dimensión rollup reducida** (shrunken), `dim_product_line`, cuyos atributos
+están conformados con `dim_product`. Presupuesto contra real es un **drill-across**: se agrega cada hecho al grano
+común y se cruzan por los atributos conformados (ejemplo en `scripts/demo_checks.py`). La reorganización de líneas de
+2024 (Softtops pasó a ser "Beginner Boards") cuadra en ambos porque los dos usan fechas de negocio.
+
+### 6. Tests para problemas reales
+
+| Problema | Test |
+|---|---|
+| Claves subrogadas duplicadas o vacías | `unique` + `not_null` en cada `*_id` |
+| Claves naturales duplicadas | `unique` en `customer_code`, `channel_code`...; `unique_combination_of_columns(sku, valid_from)` |
+| Nulos en atributos de dimensión | `not_null` en atributos (staging sustituye los nulos del origen por `'Unknown'`) |
+| Falta el miembro desconocido | test genérico `has_unknown_member` en cada dimensión |
+| SCD2: más de una versión actual | `unique` en `sku` con `where: is_current` |
+| SCD2: rangos solapados o con huecos | `dbt_utils.mutually_exclusive_ranges(valid_from, valid_to, partition_by=sku, gaps='not_allowed')` |
+| SCD2: rangos invertidos | `expression_is_true: valid_from < valid_to` |
+| Hechos huérfanos | `relationships` de cada clave del hecho a su dimensión |
+| Hechos apuntando a la versión SCD2 equivocada | singular `assert_sales_point_to_product_version_valid_on_sale_date` |
+| Líneas perdidas o duplicadas | singular `assert_fact_reconciles_with_source` (recuentos e importes) |
+| Medidas que no cuadran | `expression_is_true: sales_amount = gross_amount - discount_amount`, `units > 0` |
+| Demasiados desconocidos (lookup roto) | singular `assert_unknown_product_share_is_small` (warn) |
+| Clientes que siguen inferidos | `accepted_values(is_inferred, [false])` (warn) |
+
+Un error real que destaparon los tests mientras se construía: dbt no podía inferir que `fct_sales` depende de
+`dim_date`, porque el `ref` solo aparece en la rama incremental (`{% if is_incremental() %}`); la primera ejecución
+incremental falló hasta añadir una pista `-- depends_on:`.
+
+## Cómo ejecutarlo
+
+Desde la raíz del repositorio, con [uv](https://docs.astral.sh/uv/):
+
+```bash
+cd dimensional-model
+export DBT_PROFILES_DIR=.
+uv run --group dbt dbt deps
+uv run scripts/generate.py init --rows 5000000   # lote 0: historia 2021-01 → 2026-10 (≈ 5 s)
+uv run --group dbt dbt build                     # esquema en estrella + 98 tests
+uv run scripts/demo_checks.py before             # los registros que van a cambiar
+uv run scripts/generate.py batch1                # lote 1: noviembre de 2026, con todos los problemas "reales"
+uv run --group dbt dbt build                     # ejecución incremental
+uv run scripts/demo_checks.py                    # la evidencia de cada caso
+uv run --group dbt scripts/benchmark.py --runs 3 # benchmark de tipos de clave (crea el esquema dw_bench)
+# o todo de una vez, con tiempos y memoria pico: scripts/run_scale.sh 5000000
+```
+
+Todo se escribe en `data/dimensional.duckdb` (ignorado por git). `generate.py` se niega a sobrescribirlo: hay que
+borrarlo para empezar de nuevo. DuckDB está limitado por `DM_MEMORY_LIMIT` (por defecto 1500MB) y `DM_THREADS` (por
+defecto 4) y vuelca a disco en `data/tmp`, porque la máquina también ejecuta otros servicios.
+
+RESULTS_PLACEHOLDER

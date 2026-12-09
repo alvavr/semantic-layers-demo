@@ -4,14 +4,16 @@ Usage (from dimensional-model/): uv run scripts/demo_checks.py [before]
   before: only the checks that are interesting to compare before/after batch 1 (run it after the initial build)
 """
 
+import os
 import sys
 from pathlib import Path
 
 import duckdb
 
-DB = Path(__file__).resolve().parent.parent / "data" / "dimensional.duckdb"
+DB = Path(os.environ.get("DM_DB", Path(__file__).resolve().parent.parent / "data" / "dimensional.duckdb")).resolve()
 con = duckdb.connect(str(DB), read_only=True)
-con.execute("SET memory_limit='1500MB'; SET threads=4")
+con.execute(f"SET memory_limit='{os.environ.get('DM_MEMORY_LIMIT', '1500MB')}'; SET threads={os.environ.get('DM_THREADS', '4')}")
+con.execute(f"SET temp_directory='{DB.parent / 'tmp'}'")
 
 CHECKS = {
     "Row counts (source vs star schema)": """

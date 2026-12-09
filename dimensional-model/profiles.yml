@@ -6,7 +6,7 @@ swellco_dimensional:
   outputs:
     dev:
       type: duckdb
-      path: data/dimensional.duckdb
+      path: "{{ env_var('DM_DB', 'data/dimensional.duckdb') }}"
       schema: dw
       threads: 1                      # one model at a time: predictable memory and clean per-model timings
       # config_options are applied once, when the database is opened (`settings` would be re-applied on every

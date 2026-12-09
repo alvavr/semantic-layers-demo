@@ -21,7 +21,7 @@ from pathlib import Path
 import duckdb
 
 HERE = Path(__file__).resolve().parent.parent
-DB = HERE / "data" / "dimensional.duckdb"
+DB = Path(os.environ.get("DM_DB", HERE / "data" / "dimensional.duckdb")).resolve()
 FACTS = {"int": "bench_fct_sales_int", "h64": "bench_fct_sales_h64", "md5": "bench_fct_sales_md5"}
 KEY_COLS = {
     "int": ["product_id", "customer_id", "channel_id", "market_id"],

@@ -30,7 +30,7 @@ from pathlib import Path
 import duckdb
 
 HERE = Path(__file__).resolve().parent.parent
-DB = HERE / "data" / "dimensional.duckdb"
+DB = Path(os.environ.get("DM_DB", HERE / "data" / "dimensional.duckdb")).resolve()
 TMP = HERE / "data" / "tmp"
 
 CUTOFF = "2026-11-01 00:00:00"          # end of batch 0 (exclusive) in source time (updated_at)

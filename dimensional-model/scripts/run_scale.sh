@@ -10,7 +10,7 @@ ROWS=${1:?rows}
 LOG=data/run_${ROWS}.log
 export DBT_PROFILES_DIR=.
 mkdir -p data/tmp
-exec > >(tee "$LOG") 2>&1
+exec > >(tee -a "$LOG") 2>&1
 
 step() {  # step <label> <command...>: runs with nice, prints wall time and peak RSS
   local label=$1; shift
@@ -25,8 +25,10 @@ for x in sorted(r, key=lambda x: -x['execution_time'])[:12]: print(f\"  {x['exec
 
 echo "machine: $(nproc) cores, $(free -g | awk '/Mem:/{print $2}') GB RAM; $(uv run python -c 'import duckdb;print("duckdb", duckdb.__version__)')"
 echo "DM_MEMORY_LIMIT=${DM_MEMORY_LIMIT:-1500MB} DM_THREADS=${DM_THREADS:-4}"
-rm -f data/dimensional.duckdb data/dimensional.duckdb.wal
-step "generate batch 0" uv run scripts/generate.py init --rows "$ROWS"
+if [[ -z "${RESUME:-}" ]]; then  # RESUME=1: keep the generated batch 0 and start at the initial dbt build
+  rm -f data/dimensional.duckdb data/dimensional.duckdb.wal
+  step "generate batch 0" uv run scripts/generate.py init --rows "$ROWS"
+fi
 ls -l data/dimensional.duckdb
 step "dbt build (initial, full)" uv run --group dbt dbt build
 models_time
