@@ -1,0 +1,30 @@
+# Kimball star schema on Swell Co. sales, built with dbt + DuckDB (see README.md).
+# Layers: sources (schema raw, written by scripts/generate.py) → staging (views) → intermediate → marts (dims, facts).
+name: swellco_dimensional
+version: "1.0.0"
+profile: swellco_dimensional
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+vars:
+  # the "end of time" of SCD2 validity ranges (valid_to is exclusive)
+  end_of_time: "9999-12-31"
+
+models:
+  swellco_dimensional:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+    benchmark:
+      +schema: bench          # built only with --selector benchmark (see selectors.yml)
+      +tags: ["benchmark"]
+      +materialized: table
+
+data_tests:
+  swellco_dimensional:
+    +store_failures: false

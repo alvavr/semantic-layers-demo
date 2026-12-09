@@ -1,0 +1,14 @@
+selectors:
+  # default for `dbt build` / `dbt run`: the star schema, without the (big, optional) key-type benchmark
+  - name: star_schema
+    default: true
+    definition:
+      method: path
+      value: models
+      exclude:
+        - method: tag
+          value: benchmark
+  - name: benchmark
+    definition:
+      method: tag
+      value: benchmark
