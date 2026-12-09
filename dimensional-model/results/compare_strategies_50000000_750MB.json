@@ -1,0 +1,60 @@
+{
+ "merge": {
+  "runs": [
+   {
+    "fct_sales_s": 3.1610026359558105,
+    "status": "success",
+    "wall_s": 8.54,
+    "peak_rss_gb": 0.9277839660644531,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 3.149174928665161,
+    "status": "success",
+    "wall_s": 8.49,
+    "peak_rss_gb": 0.928009033203125,
+    "error": null
+   },
+   {
+    "fct_sales_s": 3.46588397026062,
+    "status": "success",
+    "wall_s": 7.01,
+    "peak_rss_gb": 0.9182662963867188,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 3.1610026359558105,
+  "wall_median_s": 8.49,
+  "peak_rss_max_gb": 0.928009033203125
+ },
+ "delete+insert": {
+  "runs": [
+   {
+    "fct_sales_s": 1.5030004978179932,
+    "status": "success",
+    "wall_s": 7.01,
+    "peak_rss_gb": 0.8714141845703125,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 1.6745662689208984,
+    "status": "success",
+    "wall_s": 7.23,
+    "peak_rss_gb": 0.8747367858886719,
+    "error": null
+   },
+   {
+    "fct_sales_s": 1.46610426902771,
+    "status": "success",
+    "wall_s": 5.2,
+    "peak_rss_gb": 0.8656234741210938,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 1.5030004978179932,
+  "wall_median_s": 7.01,
+  "peak_rss_max_gb": 0.8747367858886719
+ }
+}

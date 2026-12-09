@@ -49,23 +49,28 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--strategies", default="merge,delete+insert")
     ap.add_argument("--lookback-demo", action="store_true")
+    ap.add_argument("--snapshot", help="reuse this DuckDB file (state right after generate.py batch1) instead of "
+                                       "generating and loading batch 0 again; it is not deleted")
+    ap.add_argument("--tag", default=os.environ.get("DM_MEMORY_LIMIT", "1500MB"), help="suffix of the output files")
     a = ap.parse_args()
 
-    db, snap = DATA / f"cmp_{a.rows}.duckdb", DATA / f"cmp_{a.rows}_batch1.duckdb"
+    db = DATA / f"cmp_{a.rows}.duckdb"
+    snap = Path(a.snapshot) if a.snapshot else DATA / f"cmp_{a.rows}_batch1.duckdb"
     env = dict(os.environ, DBT_PROFILES_DIR=".", DM_DB=str(db))
     dbt = ["uv", "run", "--group", "dbt", "dbt"]
-    log = open(DATA / f"compare_{a.rows}.log", "w")
+    log = open(DATA / f"compare_{a.rows}_{a.tag}.log", "w")
     log.write(f"rows={a.rows} DM_MEMORY_LIMIT={env.get('DM_MEMORY_LIMIT', '1500MB')} DM_THREADS={env.get('DM_THREADS', '4')}\n")
 
-    for f in (db, snap):
-        f.unlink(missing_ok=True)
-    for cmd in (["uv", "run", "scripts/generate.py", "init", "--rows", str(a.rows)], [*dbt, "run"],
-                ["uv", "run", "scripts/generate.py", "batch1"]):
-        rc, out = sh(cmd, env, log)
-        print(cmd[-3:], "rc", rc, *wall_rss(out), flush=True)
-        if rc:
-            raise SystemExit(out[-3000:])
-    shutil.copy(db, snap)
+    if not a.snapshot:
+        for f in (db, snap):
+            f.unlink(missing_ok=True)
+        for cmd in (["uv", "run", "scripts/generate.py", "init", "--rows", str(a.rows)], [*dbt, "run"],
+                    ["uv", "run", "scripts/generate.py", "batch1"]):
+            rc, out = sh(cmd, env, log)
+            print(cmd[-3:], "rc", rc, *wall_rss(out), flush=True)
+            if rc:
+                raise SystemExit(out[-3000:])
+        shutil.copy(db, snap)
 
     results = {}
     for strategy in a.strategies.split(","):
@@ -99,19 +104,22 @@ def main() -> None:
         results["lookback_0_seconds"] = {"failed_tests": fails, "summary": done[-1] if done else None}
         print("lookback 0 seconds:", fails, done[-1] if done else "", flush=True)
 
-    (HERE / "results" / f"compare_strategies_{a.rows}.json").write_text(json.dumps(results, indent=1))
+    results["settings"] = {"rows": a.rows, "memory_limit": env.get("DM_MEMORY_LIMIT", "1500MB"),
+                           "threads": env.get("DM_THREADS", "4"), "runs": a.runs}
+    (HERE / "results" / f"compare_strategies_{a.rows}_{a.tag}.json").write_text(json.dumps(results, indent=1))
     print("\n| strategy | fct_sales (median) | dbt run wall (median) | peak RSS (max) | runs |")
     print("|---|---:|---:|---:|---|")
     for s, r in results.items():
-        if s.startswith("lookback"):
+        if s in ("settings", "lookback_0_seconds"):
             continue
         times = ", ".join(f"{x['fct_sales_s']:.1f}" for x in r["runs"])
         med, wall = r["fct_sales_median_s"], r["wall_median_s"]
         med_s = "failed" if med is None else f"{med:.1f} s"
         wall_s = "" if wall is None else f"{wall:.1f} s"
         print(f"| {s} | {med_s} | {wall_s} | {r['peak_rss_max_gb']:.2f} GB | {times} |")
-    for f in (db, snap):
-        f.unlink(missing_ok=True)
+    db.unlink(missing_ok=True)
+    if not a.snapshot:
+        snap.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
