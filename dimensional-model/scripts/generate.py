@@ -16,6 +16,8 @@ Two steps simulate two loads of the source system:
             - late-arriving dimensions: 3 new SKUs (SB-NEW-00x) and ~0.1% of customers whose records arrive only now,
               although their sales were already loaded in batch 0
             - type 1 changes (customer segment, channel name) and a budget reforecast
+            - a LATE COMMIT: line 900000000001, whose updated_at is 30 minutes older than the newest updated_at of
+              batch 0 (the watermark of the first load); only the incremental lookback window picks it up
 
 Usage (from the repository root):
   uv run dimensional-model/scripts/generate.py init --rows 5000000
@@ -379,6 +381,17 @@ def batch1() -> None:
     run(con, "channels (type 1 rename)", """
         insert into raw.channels values ('ECO', 'Online store', 'DTC', TIMESTAMP '2026-11-03 09:00:00')""")
 
+    # LATE COMMIT (lookback demo): the source commits a line whose updated_at is 30 minutes OLDER than the newest
+    # updated_at that batch 0 contained (= the high watermark the first dbt run reached). A plain
+    # "updated_at > watermark" incremental filter would never see it; the 1-hour lookback does.
+    run(con, "sales: one late-committed line (lookback demo)", f"""
+        insert into raw.sales
+        with h as (select max(updated_at) as h0 from raw.sales)
+        select 900000000001, h0 - INTERVAL 40 MINUTE, 'AP-001-001', 'C00000001', 'ECO',
+               {slots}[1 + (hash(1, {seed}, 99) % 20)::INT],
+               1, 29.00, 29.00, 0.00, 29.00, h0 - INTERVAL 30 MINUTE
+        from h
+    """)
     n1 = max(1, rows * 30 // 2130)  # November has ~30 of the ~2130 days of history
     nov = sales_select(seed, n_cust, "i + 1",
                        f"TIMESTAMP '{CUTOFF}' + to_seconds(((i - {rows}) * (30 * 86400) / {n1})::BIGINT)",

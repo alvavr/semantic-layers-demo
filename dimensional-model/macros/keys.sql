@@ -36,8 +36,3 @@
 {% macro date_id(date_expr) -%}
     (year({{ date_expr }}) * 10000 + month({{ date_expr }}) * 100 + day({{ date_expr }}))::INTEGER
 {%- endmacro %}
-
-{# Incremental watermark: the latest source timestamp already loaded into {{ this }} #}
-{% macro watermark(column='source_updated_at', where='true') -%}
-    (select coalesce(max({{ column }}), TIMESTAMP '1900-01-01') from {{ this }} where {{ where }})
-{%- endmacro %}

@@ -11,6 +11,19 @@ test-paths: ["tests"]
 vars:
   # the "end of time" of SCD2 validity ranges (valid_to is exclusive)
   end_of_time: "9999-12-31"
+  # incremental overlap: each run re-reads source rows with updated_at > (previous high watermark - lookback), so a
+  # row committed late with a slightly older updated_at is not missed (merge / delete+insert keep it idempotent)
+  watermark_lookback: "1 hour"
+  # incremental strategy of fct_sales (merge by default; delete+insert runs out of memory at 500M, see RESULTS.md)
+  fct_sales_strategy: "merge"
+
+# The incremental watermarks live in a small ETL table, not in the marts (see macros/watermarks.sql)
+on-run-start:
+  - "create schema if not exists meta"
+  - >-
+    create table if not exists meta.etl_watermarks (
+      model_name VARCHAR, source_name VARCHAR, run_started_at TIMESTAMP,
+      low_watermark TIMESTAMP, high_watermark TIMESTAMP, finished_at TIMESTAMP)
 
 models:
   swellco_dimensional:
