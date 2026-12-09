@@ -1,0 +1,692 @@
+{
+ "elapsed_time": 327.88186740875244,
+ "dbt_version": "1.12.8",
+ "results": [
+  {
+   "node": "model.swellco_dimensional.dim_date",
+   "status": "success",
+   "execution_time": 0.1,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_budget",
+   "status": "success",
+   "execution_time": 0.03,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_channels",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_customers",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_markets",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_product_versions",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.stg_sales",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_date_date_id.82a842ce50",
+   "status": "pass",
+   "execution_time": 0.02,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_date_date.78f11e7735",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_date_date_id.3077875806",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_date_date.dd069a8d31",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_date_date_id.7286dcb90d",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_stg_channels_channel_code.eaefc28aa8",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_stg_channels_channel_code.82b6fc735b",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_stg_customers_customer_code.1cc63c13fe",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_stg_customers_customer_code.3600350d28",
+   "status": "pass",
+   "execution_time": 0.06,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_stg_markets_country_code.57dc999821",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_stg_markets_country_code.aa9869ad3c",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_unique_combination_of_columns_stg_product_versions_sku__effective_from.6b44d1cc19",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.int_sales_customer_codes",
+   "status": "success",
+   "execution_time": 0.11,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.dim_channel",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.dim_market",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.dim_product",
+   "status": "success",
+   "execution_time": 0.03,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.dim_product_line",
+   "status": "success",
+   "execution_time": 0.02,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.dim_customer",
+   "status": "success",
+   "execution_time": 0.17,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.accepted_values_dim_channel_channel_group__DTC__Sell_in__Unknown.8e37992d5b",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_channel_channel_id.7a616a190d",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_channel_channel_code.f87051bcfd",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_channel_channel_group.7216a0a9b6",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_channel_channel_id.8ff470de59",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_channel_channel_name.a58eb2b2ba",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_channel_channel_code.8c18ab7161",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_channel_channel_id.7b2ed37764",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_market_market_id.af1f162cb0",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_market_country_code.d294ccc682",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_market_country_name.c4d15e8228",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_market_market_id.324d8b554f",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_market_region.9176bcbc7e",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_market_country_code.e3268efbb4",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_market_market_id.c7d0f9f487",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_expression_is_true_dim_product_valid_from_valid_to.4851c9f3af",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_mutually_exclusive_ranges_dim_product_not_allowed__valid_from__sku__valid_to.ac1061bca8",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_unique_combination_of_columns_dim_product_sku__valid_from.1cc97edb12",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_product_product_id.4658144727",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_category.1cbc6e05d3",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_is_current.d3b46ad24e",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_list_price.ea2bddfdcc",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_product_id.02b1f06816",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_product_line.0e60d0ce52",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_product_name.1b672622d5",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_sku.deecb558ac",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_product_product_id.46495bf7fe",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_product_sku.35b6c62ff4",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_product_line_product_line_id.11f4a7057a",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_line_category.0880171164",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_line_product_line.4686470bed",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_product_line_product_line_id.0d6dc79f74",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_dim_product_product_line__product_line__ref_dim_product_line_.59e082ad18",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_product_line_product_line.6ac03d0ea6",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_product_line_product_line_id.44f5f35fae",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.accepted_values_dim_customer_is_inferred__False.97e5452a77",
+   "status": "warn",
+   "execution_time": 0.01,
+   "failures": 1,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.accepted_values_dim_customer_segment__Consumer__Surf_shop__Surf_school__Unknown__Anonymous.6ad2af25a7",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_customer_customer_id.243ad424e4",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.has_unknown_member_dim_customer_customer_id___2.cfce1a2ff6",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_customer_customer_code.ada171a051",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_customer_customer_id.9775012dfc",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_customer_customer_name.a25ec89461",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_customer_is_inferred.be21251f87",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_dim_customer_segment.d7b9a1cfa1",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_customer_customer_code.f017329349",
+   "status": "pass",
+   "execution_time": 0.03,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_dim_customer_customer_id.b42affccd1",
+   "status": "pass",
+   "execution_time": 0.03,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.fct_budget",
+   "status": "success",
+   "execution_time": 0.03,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "model.swellco_dimensional.fct_sales",
+   "status": "success",
+   "execution_time": 182.24,
+   "failures": null,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_unique_combination_of_columns_fct_budget_date_id__market_id__product_line_id__channel_id.22ee4e5b32",
+   "status": "pass",
+   "execution_time": 0.02,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_budget_budget_amount.7cf82001b7",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_budget_channel_id__channel_id__ref_dim_channel_.13483e1868",
+   "status": "pass",
+   "execution_time": 0.02,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_budget_date_id__date_id__ref_dim_date_.cb57703bf0",
+   "status": "pass",
+   "execution_time": 0.02,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_budget_market_id__market_id__ref_dim_market_.9dd55e7e76",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_budget_product_line_id__product_line_id__ref_dim_product_line_.7ec9034152",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.assert_fact_reconciles_with_source",
+   "status": "pass",
+   "execution_time": 69.25,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.assert_sales_point_to_product_version_valid_on_sale_date",
+   "status": "pass",
+   "execution_time": 1.65,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.assert_unknown_product_share_is_small",
+   "status": "pass",
+   "execution_time": 2.44,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_expression_is_true_fct_sales_sales_amount___gross_amount_discount_amount.4785c938aa",
+   "status": "pass",
+   "execution_time": 3.49,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.dbt_utils_expression_is_true_fct_sales_units___0.97ec50575e",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_channel_id.20a3a8025a",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_customer_id.998bfce0ce",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_date_id.ea87571391",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_market_id.bd9498540d",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_product_id.05d2f5cb84",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_sales_amount.87ed62def5",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_sales_line_id.f1aa6704ef",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.not_null_fct_sales_units.0b471ce48a",
+   "status": "pass",
+   "execution_time": 0.01,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_sales_channel_id__channel_id__ref_dim_channel_.ed466711ac",
+   "status": "pass",
+   "execution_time": 1.1,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_sales_customer_id__customer_id__ref_dim_customer_.f432b66392",
+   "status": "pass",
+   "execution_time": 5.39,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_sales_date_id__date_id__ref_dim_date_.b4d0f7b3af",
+   "status": "pass",
+   "execution_time": 0.24,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_sales_market_id__market_id__ref_dim_market_.54bd34e3ec",
+   "status": "pass",
+   "execution_time": 1.41,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.relationships_fct_sales_product_id__product_id__ref_dim_product_.91dd88b090",
+   "status": "pass",
+   "execution_time": 1.94,
+   "failures": 0,
+   "rows_affected": null
+  },
+  {
+   "node": "test.swellco_dimensional.unique_fct_sales_sales_line_id.af90734172",
+   "status": "pass",
+   "execution_time": 56.93,
+   "failures": 0,
+   "rows_affected": null
+  }
+ ]
+}

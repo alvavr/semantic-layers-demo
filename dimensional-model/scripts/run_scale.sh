@@ -3,11 +3,13 @@
 # → dbt build (incremental) → demo checks → key benchmark → sizes. Output: data/run_<rows>.log
 #
 # Usage (from dimensional-model/): scripts/run_scale.sh 5000000 [--no-benchmark]
-# Env: DM_MEMORY_LIMIT, DM_THREADS (DuckDB limits), BENCH_ARGS (e.g. --drop-after)
+# Env: DM_MEMORY_LIMIT, DM_THREADS (DuckDB limits), DM_DB (DuckDB file), BENCH_ARGS (e.g. --drop-after),
+#      RESUME=1 (keep the generated batch 0, start at the initial dbt build)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROWS=${1:?rows}
 LOG=data/run_${ROWS}.log
+export DM_DB=${DM_DB:-$PWD/data/dimensional.duckdb}
 export DBT_PROFILES_DIR=.
 mkdir -p data/tmp
 exec > >(tee -a "$LOG") 2>&1
@@ -26,10 +28,10 @@ for x in sorted(r, key=lambda x: -x['execution_time'])[:12]: print(f\"  {x['exec
 echo "machine: $(nproc) cores, $(free -g | awk '/Mem:/{print $2}') GB RAM; $(uv run python -c 'import duckdb;print("duckdb", duckdb.__version__)')"
 echo "DM_MEMORY_LIMIT=${DM_MEMORY_LIMIT:-1500MB} DM_THREADS=${DM_THREADS:-4}"
 if [[ -z "${RESUME:-}" ]]; then  # RESUME=1: keep the generated batch 0 and start at the initial dbt build
-  rm -f data/dimensional.duckdb data/dimensional.duckdb.wal
+  rm -f "$DM_DB" "$DM_DB.wal"
   step "generate batch 0" uv run scripts/generate.py init --rows "$ROWS"
 fi
-ls -l data/dimensional.duckdb
+ls -l "$DM_DB"
 step "dbt build (initial, full)" uv run --group dbt dbt build
 models_time
 cp target/run_results.json "data/run_results_${ROWS}_initial.json"
@@ -43,9 +45,9 @@ if [[ "${2:-}" != "--no-benchmark" ]]; then
   step "benchmark" uv run --group dbt scripts/benchmark.py --runs 3 ${BENCH_ARGS:-}
 fi
 echo; echo "=== sizes"
-ls -l data/dimensional.duckdb
+ls -l "$DM_DB"
 uv run python -c "
-import duckdb; c=duckdb.connect('data/dimensional.duckdb', read_only=True)
+import duckdb; import os; c=duckdb.connect(os.environ['DM_DB'], read_only=True)
 for s,t in c.execute(\"select schema_name, table_name from duckdb_tables() order by 1,2\").fetchall():
     n=c.execute(f'select count(distinct block_id) from pragma_storage_info(\'{s}.{t}\') where block_id>=0').fetchone()[0]
     rows=c.execute(f'select count(*) from {s}.{t}').fetchone()[0]

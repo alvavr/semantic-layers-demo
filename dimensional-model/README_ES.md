@@ -126,16 +126,18 @@ cargado)`. La marca de agua es el timestamp **del origen**, no la fecha de negoc
 - los **hechos que llegan tarde** (una venta de octubre que llega al origen en noviembre) se recogen, y se les asigna
   la versión de producto vigente en su fecha de venta, no la de hoy;
 - las **correcciones** de líneas antiguas (el mismo `sales_line_id` reenviado con un `updated_at` más nuevo, aunque
-  sea años después) sustituyen a la fila antigua (`delete+insert` sobre `sales_line_id`);
+  sea años después) sustituyen a la fila antigua (`merge` sobre `sales_line_id`; `delete+insert` se quedaba sin
+  memoria con 500M, ver RESULTS.md);
 - los **duplicados** del origen (la misma línea enviada dos veces) se eliminan dentro del lote con
   `qualify row_number() over (partition by sales_line_id order by updated_at desc) = 1`. Deduplicar solo el lote (no
-  el origen de 500M de filas) es lo que mantiene barata la ejecución incremental; un test de conciliación
+  el origen de 500M de filas) es lo que mantiene barata la ejecución incremental; la primera carga deduplica todo el
+  origen con `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), que solo aplica la ventana a las claves duplicadas; un test de conciliación
   (`assert_fact_reconciles_with_source`) comprueba que el hecho tiene cada línea distinta del origen exactamente una
   vez y el mismo importe total.
 
 Limitación, dicha claramente: una marca de agua por timestamp asume que el origen escribe `updated_at` en orden de
 commit. Una fila confirmada tarde con un timestamp más antiguo se perdería. Los pipelines reales añaden un margen de
-solape (`updated_at > marca - interval '1 hour'`, inocuo con `delete+insert`) o usan CDC. Tampoco se tratan los
+solape (`updated_at > marca - interval '1 hour'`, inocuo con `merge`) o usan CDC. Tampoco se tratan los
 borrados en origen (harían falta borrados lógicos o CDC).
 
 ### 4. Dimensiones que llegan tarde: dos patrones
@@ -189,7 +191,7 @@ cd dimensional-model
 export DBT_PROFILES_DIR=.
 uv run --group dbt dbt deps
 uv run scripts/generate.py init --rows 5000000   # lote 0: historia 2021-01 → 2026-10 (≈ 5 s)
-uv run --group dbt dbt build                     # esquema en estrella + 98 tests
+uv run --group dbt dbt build                     # esquema en estrella: 15 modelos + 83 tests
 uv run scripts/demo_checks.py before             # los registros que van a cambiar
 uv run scripts/generate.py batch1                # lote 1: noviembre de 2026, con todos los problemas "reales"
 uv run --group dbt dbt build                     # ejecución incremental
@@ -200,6 +202,40 @@ uv run --group dbt scripts/benchmark.py --runs 3 # benchmark de tipos de clave (
 
 Todo se escribe en `data/dimensional.duckdb` (ignorado por git). `generate.py` se niega a sobrescribirlo: hay que
 borrarlo para empezar de nuevo. DuckDB está limitado por `DM_MEMORY_LIMIT` (por defecto 1500MB) y `DM_THREADS` (por
-defecto 4) y vuelca a disco en `data/tmp`, porque la máquina también ejecuta otros servicios.
+defecto 4) y vuelca a disco en `data/tmp`, porque la máquina también ejecuta otros servicios. `--rows 500000000`
+necesita ~60 GB de disco para el esquema en estrella, con un pico de 95 GiB durante el benchmark (ver RESULTS.md).
 
-RESULTS_PLACEHOLDER
+## Resultados (500M de filas en un mini PC con <1 GB para DuckDB)
+
+Registro completo, con las ejecuciones de 5M y 50M y todos los problemas encontrados: [RESULTS.md](RESULTS.md) (en
+inglés).
+
+| | 5M | 50M | 500M |
+|---|---:|---:|---:|
+| Generar el origen (lote 0) | 5 s | 55 s | 9,5 min |
+| Primer `dbt build` (15 modelos + 83 tests) | 7,5 s | 22 s | 5,6 min |
+| `dbt build` incremental (lote 1, +1,4% filas, todos los casos "reales") | 5,3 s | 16 s | 4,8 min |
+| Filas de `fct_sales` | 5,07M | 50,7M | **507,0M** |
+| Tamaño de `fct_sales` | 102 MiB | 1,0 GiB | 10,0 GiB |
+
+Los 98 nodos pasan en todas las escalas, en la primera ejecución y en la incremental. DuckDB funcionó con
+`memory_limit=750MB` y 4 hilos, junto a un servidor multimedia y un servidor de Minecraft.
+
+**Claves subrogadas en el hecho de 507M de filas** (mediana de 3 ejecuciones):
+
+| tipo de clave | tamaño del hecho | 4 columnas clave | dbt build | join con producto + 1M clientes | join con mercado + canal + fecha |
+|---|---:|---:|---:|---:|---:|
+| INTEGER (Kimball) | **7,5 GiB** | **2,6 GiB** | **94 s** | **7,3 s** | **3,8 s** |
+| UBIGINT `hash()` | 20,1 GiB | 15,2 GiB | 116 s | 17,3 s | 11,2 s |
+| MD5 texto (`generate_surrogate_key`) | 15,4 GiB | 10,5 GiB | 177 s | 31,1 s | 4,7 s |
+
+Las claves enteras ocupan 2-2,7 veces menos, hacen el join 2,4-4,2 veces más rápido con una dimensión grande y se
+construyen más rápido aunque necesitan un lookup por clave. Y las versiones con hash **pierden en silencio 6,1M de
+filas (1,2%)** en un inner join: las ventas anónimas no tienen código de cliente y su hash no existe en la dimensión,
+mientras que la versión entera las apunta al miembro "no aplica" (-2). Con 10.000 clientes (5M de filas) el MD5
+ocupaba casi lo mismo que los enteros: las pruebas pequeñas favorecen a las claves hash.
+
+Lo que se rompió camino de los 500M (detalle en RESULTS.md): deduplicar 500M de filas con una ventana se quedó sin
+memoria (resuelto con un truco de anti-join que además es 4,5 veces más rápido), y el `DELETE` de DuckDB (que usa
+`delete+insert`) necesita memoria por cada row group que toca, así que las correcciones repartidas en seis años se
+quedaban sin memoria: `fct_sales` usa `merge` en su lugar.

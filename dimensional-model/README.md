@@ -120,16 +120,17 @@ loaded)`. The watermark is the **source** timestamp, not the business date, so:
 - **late-arriving facts** (a sale of October that reaches the source in November) are picked up, and they get the
   product version valid on their sale date, not today's;
 - **corrections** of old lines (the same `sales_line_id` re-sent with a newer `updated_at`, even years later) replace
-  the old row (`delete+insert` on `sales_line_id`);
+  the old row (`merge` on `sales_line_id`; `delete+insert` ran out of memory at 500M, see RESULTS.md);
 - **duplicates** in the source (the same line sent twice) are removed inside the batch with
   `qualify row_number() over (partition by sales_line_id order by updated_at desc) = 1`. Deduplicating only the batch
-  (not the 500M-row source) is what keeps the incremental run cheap; a reconciliation test
+  (not the 500M-row source) is what keeps the incremental run cheap; the first build deduplicates the whole source
+  with `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), which only runs the window on the duplicated keys; a reconciliation test
   (`assert_fact_reconciles_with_source`) checks that the fact has every distinct source line exactly once and the
   same total amount.
 
 Limitation, stated honestly: a timestamp watermark assumes that the source writes `updated_at` in commit order. A
 row committed late with an older timestamp would be missed. Real pipelines add a safety overlap (`updated_at >
-watermark - interval '1 hour'`, harmless with `delete+insert`) or use CDC. Deleted source rows are not handled
+watermark - interval '1 hour'`, harmless with `merge`) or use CDC. Deleted source rows are not handled
 either (they'd need soft deletes or CDC).
 
 ### 4. Late-arriving dimensions: two patterns
@@ -183,7 +184,7 @@ cd dimensional-model
 export DBT_PROFILES_DIR=.
 uv run --group dbt dbt deps
 uv run scripts/generate.py init --rows 5000000   # batch 0: history 2021-01 → 2026-10 (≈ 5 s)
-uv run --group dbt dbt build                     # star schema + 98 tests
+uv run --group dbt dbt build                     # star schema: 15 models + 83 tests
 uv run scripts/demo_checks.py before             # the records that will change
 uv run scripts/generate.py batch1                # batch 1: November 2026, with all the "real life" problems
 uv run --group dbt dbt build                     # incremental run
@@ -194,6 +195,38 @@ uv run --group dbt scripts/benchmark.py --runs 3 # key-type benchmark (builds th
 
 Everything is written to `data/dimensional.duckdb` (git-ignored). `generate.py` refuses to overwrite it: delete it
 to start again. DuckDB is limited to `DM_MEMORY_LIMIT` (default 1500MB) and `DM_THREADS` (default 4) and spills to
-`data/tmp`, because the machine also runs other services; `--rows 500000000` needs ~XX GB of disk (see RESULTS.md).
+`data/tmp`, because the machine also runs other services. `--rows 500000000` needs ~60 GB of disk for the star
+schema, and peaked at 95 GiB with the benchmark (see RESULTS.md).
 
-RESULTS_PLACEHOLDER
+## Results (500M rows on a mini PC with <1 GB for DuckDB)
+
+Full log, with the 5M and 50M runs and every problem found: [RESULTS.md](RESULTS.md).
+
+| | 5M | 50M | 500M |
+|---|---:|---:|---:|
+| Generate the source (batch 0) | 5 s | 55 s | 9.5 min |
+| First `dbt build` (15 models + 83 tests) | 7.5 s | 22 s | 5.6 min |
+| Incremental `dbt build` (batch 1, +1.4% rows, all the "real life" cases) | 5.3 s | 16 s | 4.8 min |
+| `fct_sales` rows | 5.07M | 50.7M | **507.0M** |
+| `fct_sales` size | 102 MiB | 1.0 GiB | 10.0 GiB |
+
+All 98 nodes pass at every scale, on the first and on the incremental run. DuckDB ran with `memory_limit=750MB` and
+4 threads, next to a media server and a Minecraft server.
+
+**Surrogate keys on the 507M-row fact** (median of 3 runs):
+
+| key type | fact size | 4 key columns | dbt build | join with product + 1M customers | join with market + channel + date |
+|---|---:|---:|---:|---:|---:|
+| INTEGER (Kimball) | **7.5 GiB** | **2.6 GiB** | **94 s** | **7.3 s** | **3.8 s** |
+| UBIGINT `hash()` | 20.1 GiB | 15.2 GiB | 116 s | 17.3 s | 11.2 s |
+| MD5 text (`generate_surrogate_key`) | 15.4 GiB | 10.5 GiB | 177 s | 31.1 s | 4.7 s |
+
+Integer keys are 2-2.7× smaller, join 2.4-4.2× faster with a big dimension, and build faster even though they need a
+lookup per key. And the hash versions **silently lose 6.1M rows (1.2%)** in an inner join: anonymous sales have no
+customer code, and their hash doesn't exist in the dimension, while the integer version points them to the
+"not applicable" member (-2). With 10,000 customers (5M rows) MD5 was almost as small as integers: small tests
+flatter hash keys.
+
+What broke on the way to 500M (details in RESULTS.md): deduplicating 500M rows with a window ran out of memory (fixed
+with an anti-join trick that is also 4.5× faster), and DuckDB's `DELETE` (used by `delete+insert`) needs memory for
+every row group it touches, so corrections spread over six years ran out of memory: `fct_sales` uses `merge` instead.
