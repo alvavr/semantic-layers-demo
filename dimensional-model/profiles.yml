@@ -9,8 +9,10 @@ swellco_dimensional:
       path: data/dimensional.duckdb
       schema: dw
       threads: 1                      # one model at a time: predictable memory and clean per-model timings
-      settings:
+      # config_options are applied once, when the database is opened (`settings` would be re-applied on every
+      # cursor, and DuckDB refuses to switch temp_directory once it has spilled to it)
+      config_options:
         memory_limit: "{{ env_var('DM_MEMORY_LIMIT', '1500MB') }}"
-        threads: "{{ env_var('DM_THREADS', '4') | int }}"
+        threads: "{{ env_var('DM_THREADS', '4') }}"
         temp_directory: data/tmp
         preserve_insertion_order: true

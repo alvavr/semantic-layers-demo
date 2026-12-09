@@ -56,22 +56,18 @@ def dbt(*args: str) -> None:
     subprocess.run(cmd, cwd=HERE, env=env, check=True, stdout=subprocess.DEVNULL)
 
 
-def build(runs: int) -> dict:
-    dbt("run", "--selector", "benchmark", "--exclude", *FACTS.values())  # source copy + dims, once
-    times = {v: [] for v in FACTS}
+def build(v: str, runs: int) -> list:
+    times = []
     for i in range(runs):
-        dbt("run", "--select", *FACTS.values())
+        dbt("run", "--select", FACTS[v])
         results = json.loads((HERE / "target" / "run_results.json").read_text())["results"]
-        for r in results:
-            for v, name in FACTS.items():
-                if r["unique_id"].endswith("." + name):
-                    times[v].append(r["execution_time"])
-        print(f"  build run {i + 1}: " + ", ".join(f"{v}={times[v][-1]:.1f}s" for v in FACTS), flush=True)
+        times += [r["execution_time"] for r in results if r["unique_id"].endswith("." + FACTS[v])]
+        print(f"  build {v} run {i + 1}: {times[-1]:.1f} s", flush=True)
     return times
 
 
-def connect():
-    con = duckdb.connect(str(DB), read_only=True)
+def connect(read_only=True):
+    con = duckdb.connect(str(DB), read_only=read_only)
     con.execute(f"SET memory_limit='{os.environ.get('DM_MEMORY_LIMIT', '1500MB')}'")
     con.execute(f"SET threads={int(os.environ.get('DM_THREADS', '4'))}")
     con.execute(f"SET temp_directory='{HERE / 'data' / 'tmp'}'")
@@ -92,16 +88,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--skip-build", action="store_true")
+    ap.add_argument("--drop-after", action="store_true",
+                    help="drop each fact variant after measuring it (keeps the peak disk usage low at 500M rows)")
     a = ap.parse_args()
 
-    build_times = {} if a.skip_build else build(a.runs)
-
-    con = connect()
+    if not a.skip_build:
+        dbt("run", "--selector", "benchmark", "--exclude", *FACTS.values())  # source copy + dims, once
     mib = 262144 / 2**20
-    rows = con.execute(f"select count(*) from dw_bench.{FACTS['int']}").fetchone()[0]
-    print(f"\nfact rows: {rows:,}\n")
-    out = {"rows": rows, "variants": {}}
+    out = {"variants": {}}
     for v, t in FACTS.items():
+        build_times = [] if a.skip_build else build(v, a.runs)
+        con = connect()
+        rows = con.execute(f"select count(*) from dw_bench.{t}").fetchone()[0]
+        out["rows"] = rows
         total = blocks(con, f"dw_bench.{t}") * mib
         keys = sum(blocks(con, f"dw_bench.{t}", c) for c in KEY_COLS[v]) * mib
         q = {}
@@ -113,14 +112,18 @@ def main() -> None:
                 ts.append(time.perf_counter() - t0)
             q[qi] = {"times": ts, "median": statistics.median(ts),
                      "lines": sum(r[-2] for r in res), "sales": float(sum(r[-1] for r in res))}
-        out["variants"][v] = {"table_mib": total, "key_columns_mib": keys,
-                              "build_times": build_times.get(v, []),
-                              "build_median": statistics.median(build_times[v]) if build_times.get(v) else None,
+        con.close()
+        out["variants"][v] = {"table_mib": total, "key_columns_mib": keys, "build_times": build_times,
+                              "build_median": statistics.median(build_times) if build_times else None,
                               "queries": q}
-        print(f"{v}: table {total:,.1f} MiB (4 key columns {keys:,.1f} MiB), build median "
-              f"{out['variants'][v]['build_median']}, q1 median {q[1]['median']:.2f}s, q2 median {q[2]['median']:.2f}s, "
-              f"q1 lines {q[1]['lines']:,} q2 lines {q[2]['lines']:,}", flush=True)
-
+        print(f"{v}: rows {rows:,}, table {total:,.1f} MiB (4 key columns {keys:,.1f} MiB), build times {build_times}, "
+              f"q1 {q[1]['times']}, q2 {q[2]['times']}, q1 lines {q[1]['lines']:,}, q2 lines {q[2]['lines']:,}", flush=True)
+        if a.drop_after:
+            con = connect(read_only=False)
+            con.execute(f"drop table dw_bench.{t}; checkpoint")
+            con.close()
+            print(f"  dropped dw_bench.{t}", flush=True)
+    rows = out["rows"]
     print("\n| key type | fact size (MiB) | 4 key columns (MiB) | bytes/row | dbt build (s, median) | Q1 product+customer (s) | Q2 market+channel+date (s) | rows matched by Q1 |")
     print("|---|---:|---:|---:|---:|---:|---:|---:|")
     names = {"int": "INTEGER (sequential)", "h64": "UBIGINT hash()", "md5": "MD5 VARCHAR(32)"}
