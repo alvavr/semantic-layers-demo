@@ -1,0 +1,131 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Static calendar 2020-2027. date_id = yyyymmdd (integer), -1 = unknown.
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: date_id}}
+    columns:
+      - name: date_id
+        data_tests: [unique, not_null]
+      - name: date
+        data_tests: [unique, not_null]
+
+  - name: dim_market
+    description: Country / region (type 1). Surrogate key market_id, natural key country_code.
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: market_id}}
+    columns:
+      - name: market_id
+        data_tests: [unique, not_null]
+      - name: country_code
+        data_tests: [unique, not_null]
+      - name: country_name
+        data_tests: [not_null]
+      - name: region
+        data_tests: [not_null]
+
+  - name: dim_channel
+    description: Sales channel (type 1). Surrogate key channel_id, natural key channel_code.
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: channel_id}}
+    columns:
+      - name: channel_id
+        data_tests: [unique, not_null]
+      - name: channel_code
+        data_tests: [unique, not_null]
+      - name: channel_name
+        data_tests: [not_null]
+      - name: channel_group
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ["DTC", "Sell-in", "Unknown"]}}
+
+  - name: dim_product_line
+    description: Shrunken rollup of dim_product at the product line level (grain of the budget).
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: product_line_id}}
+    columns:
+      - name: product_line_id
+        data_tests: [unique, not_null]
+      - name: product_line
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: dim_customer
+    description: >
+      Customers (type 1) with inferred members for late-arriving customers. Surrogate key customer_id, natural key
+      customer_code. -1 = unknown, -2 = not applicable (anonymous sale).
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: customer_id}}
+      - has_unknown_member: {arguments: {key_column: customer_id, unknown_key: -2}}
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_code
+        data_tests: [unique, not_null]
+      - name: customer_name
+        data_tests: [not_null]
+      - name: segment
+        description: Never null (nulls in the source become 'Unknown' in staging).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ["Consumer", "Surf shop", "Surf school", "Unknown", "Anonymous"]}
+      - name: is_inferred
+        description: True while the customer only exists because a sale referenced it (placeholder attributes).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [false]}
+              config:
+                severity: warn   # inferred members are expected for a while; a warning keeps them visible
+
+  - name: dim_product
+    description: >
+      Products, SCD type 2. One row per version, valid in [valid_from, valid_to). Surrogate key product_id
+      (one per version), natural key sku, version key (sku, valid_from).
+    data_tests:
+      - has_unknown_member: {arguments: {key_column: product_id}}
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [sku, valid_from]
+      # no overlapping validity ranges and no gaps between the versions of a SKU
+      - dbt_utils.mutually_exclusive_ranges:
+          arguments:
+            lower_bound_column: valid_from
+            upper_bound_column: valid_to
+            partition_by: sku
+            gaps: not_allowed
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valid_from < valid_to"
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: sku
+        description: Natural key. Exactly ONE current version per SKU.
+        data_tests:
+          - not_null
+          - unique:
+              config:
+                where: "is_current"
+      - name: product_name
+        data_tests: [not_null]
+      - name: product_line
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product_line')
+                field: product_line
+      - name: category
+        data_tests: [not_null]
+      - name: list_price
+        data_tests:
+          - not_null:
+              config:
+                where: "product_id > 0"
+      - name: is_current
+        data_tests: [not_null]

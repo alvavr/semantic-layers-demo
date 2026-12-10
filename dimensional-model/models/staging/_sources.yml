@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      The source system, written by scripts/generate.py (dbt doesn't load data, it only transforms it).
+      Every table has an updated_at column: the moment the row was written in the source system. The incremental
+      models use it as their watermark.
+    schema: raw
+    tables:
+      - name: markets
+      - name: channels
+      - name: customers
+        description: Customer master. May contain duplicates (several records per customer_code) and null segments.
+      - name: product_versions
+        description: >
+          Product attributes with a business effective date (effective_from). A new row with an effective date in the
+          past is a RETROACTIVE change; a new row with the same (sku, effective_from) is a CORRECTION.
+      - name: sales
+        description: >
+          Sales lines (one row per line of a ticket / order / wholesale invoice). May contain exact duplicates and
+          corrections (the same sales_line_id re-sent later with a newer updated_at); the newest version wins.
+      - name: budget
+        description: Monthly budget by country, product line and channel (coarser grain than sales).

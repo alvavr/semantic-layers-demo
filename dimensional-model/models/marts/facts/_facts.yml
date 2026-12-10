@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: fct_sales
+    description: >
+      Sales lines. Only integer surrogate keys and additive measures; -1 = unknown member, -2 = not applicable.
+    columns:
+      - name: sales_line_id
+        description: Degenerate dimension (the line id of the source system), used as the merge key.
+        data_tests: [unique, not_null]
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_id}}
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_product'), field: product_id}}
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_customer'), field: customer_id}}
+      - name: channel_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_channel'), field: channel_id}}
+      - name: market_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_market'), field: market_id}}
+      - name: units
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true: {arguments: {expression: "> 0"}}
+      - name: sales_amount
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments: {expression: "= gross_amount - discount_amount"}
+
+  - name: fct_budget
+    description: Monthly budget by market, product line and channel (coarser grain than fct_sales).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_id, market_id, product_line_id, channel_id]
+    columns:
+      - name: date_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_id}}
+      - name: market_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_market'), field: market_id}}
+      - name: product_line_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product_line'), field: product_line_id}}
+      - name: channel_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_channel'), field: channel_id}}
+      - name: budget_amount
+        data_tests: [not_null]

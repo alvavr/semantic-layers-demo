@@ -1,0 +1,48 @@
+┌───────────────┬───────────────┬────────────┬──────────────┬───┬─────────────┬──────────┬──────────────┬──────────────┐
+│ database_name │ database_size │ block_size │ total_blocks │ … │ free_blocks │ wal_size │ memory_usage │ memory_limit │
+│    varchar    │    varchar    │   int64    │    int64     │ … │    int64    │ varchar  │   varchar    │   varchar    │
+├───────────────┼───────────────┼────────────┼──────────────┼───┼─────────────┼──────────┼──────────────┼──────────────┤
+│ dimensional   │ 91.8 GiB      │     262144 │       376058 │ … │      227693 │ 0 bytes  │ 6.0 MiB      │ 12.0 GiB     │
+└───────────────┴───────────────┴────────────┴──────────────┴───┴─────────────┴──────────┴──────────────┴──────────────┘
+  1 rows                                                                                           9 columns (8 shown)
+
+  dw.dim_channel                                   4 rows        0.2 MiB
+  dw.dim_customer                          1,000,002 rows       23.2 MiB
+  dw.dim_date                                  2,923 rows        0.2 MiB
+  dw.dim_market                                   13 rows        0.2 MiB
+  dw.dim_product                               6,536 rows        0.8 MiB
+  dw.dim_product_line                             10 rows        0.2 MiB
+  dw.fct_budget                               20,736 rows        0.5 MiB
+  dw.fct_sales                           507,037,770 rows   10,193.2 MiB
+  dw.int_sales_customer_codes                903,759 rows        9.0 MiB
+  dw_bench.bench_dim_channel                       4 rows        0.2 MiB
+  dw_bench.bench_dim_customer              1,000,002 rows       44.5 MiB
+  dw_bench.bench_dim_market                       13 rows        0.2 MiB
+  dw_bench.bench_dim_product                   6,536 rows        1.0 MiB
+  dw_bench.bench_sales_src               507,037,770 rows   11,869.5 MiB
+  raw.budget                                  21,024 rows        0.5 MiB
+  raw.channels                                     4 rows        0.2 MiB
+  raw.customers                            1,001,951 rows       18.2 MiB
+  raw.load_log                                     2 rows        0.2 MiB
+  raw.markets                                     12 rows        0.2 MiB
+  raw.product_versions                         6,536 rows        0.5 MiB
+  raw.sales                              507,188,694 rows   14,891.2 MiB
+┌───────────────────┬───────────────┬─────────────────────────┐
+│    column_name    │      mib      │       compression       │
+│      varchar      │ decimal(22,2) │         varchar         │
+├───────────────────┼───────────────┼─────────────────────────┤
+│ source_updated_at │       2823.75 │ BitPacking              │
+│ gross_amount      │       1787.75 │ BitPacking              │
+│ sales_amount      │       1676.00 │ BitPacking              │
+│ customer_id       │       1238.75 │ BitPacking              │
+│ discount_amount   │       1097.50 │ BitPacking              │
+│ product_id        │       1032.00 │ BitPacking              │
+│ sales_line_id     │        970.50 │ BitPacking              │
+│ units             │        725.00 │ BitPacking              │
+│ market_id         │        259.75 │ BitPacking              │
+│ _loaded_at        │        172.50 │ RLE,Constant            │
+│ channel_id        │        148.75 │ BitPacking              │
+│ date_id           │          2.50 │ Constant,RLE,BitPacking │
+└───────────────────┴───────────────┴─────────────────────────┘
+  12 rows                                           3 columns
+

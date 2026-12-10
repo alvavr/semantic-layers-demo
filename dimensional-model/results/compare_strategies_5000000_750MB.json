@@ -1,0 +1,67 @@
+{
+ "merge": {
+  "runs": [
+   {
+    "fct_sales_s": 0.39606142044067383,
+    "status": "success",
+    "wall_s": 5.57,
+    "peak_rss_gb": 0.36128997802734375,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 0.3926417827606201,
+    "status": "success",
+    "wall_s": 5.56,
+    "peak_rss_gb": 0.361297607421875,
+    "error": null
+   },
+   {
+    "fct_sales_s": 0.39058709144592285,
+    "status": "success",
+    "wall_s": 3.77,
+    "peak_rss_gb": 0.3529052734375,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 0.3926417827606201,
+  "wall_median_s": 5.56,
+  "peak_rss_max_gb": 0.361297607421875
+ },
+ "delete+insert": {
+  "runs": [
+   {
+    "fct_sales_s": 0.1530294418334961,
+    "status": "success",
+    "wall_s": 5.59,
+    "peak_rss_gb": 0.33104705810546875,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 0.1532747745513916,
+    "status": "success",
+    "wall_s": 5.35,
+    "peak_rss_gb": 0.3489532470703125,
+    "error": null
+   },
+   {
+    "fct_sales_s": 0.15225625038146973,
+    "status": "success",
+    "wall_s": 3.65,
+    "peak_rss_gb": 0.3340644836425781,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 0.1530294418334961,
+  "wall_median_s": 5.35,
+  "peak_rss_max_gb": 0.3489532470703125
+ },
+ "lookback_0_seconds": {
+  "failed_tests": [
+   "assert_fact_reconciles_with_source",
+   "assert_late_committed_rows_loaded"
+  ],
+  "summary": "Done. PASS=100 WARN=0 ERROR=2 SKIP=0 NO-OP=0 REUSED=0 TOTAL=102"
+ }
+}
