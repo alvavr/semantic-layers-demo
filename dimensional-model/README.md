@@ -34,10 +34,11 @@ raw (source system, scripts/generate.py)          staging (views)          marts
 | `fct_budget` | periodic fact at a coarser grain | (date, market, line, channel) | | drill-across with `fct_sales` through conformed attributes |
 
 The fact table stores **only integer surrogate keys and additive numeric measures** (`units`, `gross_amount`,
-`discount_amount`, `sales_amount`). Two exceptions, on purpose: `sales_line_id` (a degenerate dimension: the line
-number of the source, needed as the merge key of the incremental load) and two audit columns, `source_updated_at`
-(the incremental watermark) and `_loaded_at` (the dbt run that wrote the row). The benchmark below measures the fact
-without them too.
+`discount_amount`, `sales_amount`), plus `sales_line_id` (a degenerate dimension: the line number of the source,
+needed as the merge key of the incremental load). **No audit columns** in any mart (no `updated_at`, `_loaded_at`,
+row hashes): the incremental state lives in a separate table, `meta.etl_watermarks` (decision 3), and a test
+(`assert_no_audit_columns_in_marts`) enforces it. A first version kept `source_updated_at` in the fact: it was the
+biggest column of the 500M-row table (2.8 GiB, 28%).
 
 Every dimension has an **unknown member** with key `-1` (and `dim_customer` a "not applicable" member `-2` for
 anonymous sales). A fact whose natural key doesn't match is loaded with `-1` instead of being dropped (inner join) or
@@ -55,7 +56,7 @@ stays a pure `select`. Integers need **state** (which ids already exist?), and d
 
 This project shows how to get Kimball keys in dbt anyway: every dimension is an **incremental** model that
 
-1. reads only the source rows changed since the last run (`updated_at > max(source_updated_at)` in `{{ this }}`);
+1. reads only the source rows changed since the last run (its watermark window, see decision 3);
 2. looks up the key that each natural key already has in `{{ this }}` and keeps it;
 3. gives new natural keys `max(existing key) + row_number()`, ordered by the natural key (deterministic);
 4. writes only those rows (`delete+insert` on the surrogate key).
@@ -102,8 +103,8 @@ of sales keep pointing to the wrong price.
 
 The facts must follow: `fct_sales` looks up the product version valid on the **sale date** (a range join
 `sale_date >= valid_from and sale_date < valid_to`), and on each incremental run it **re-keys** the existing facts
-of the SKUs whose versions were rewritten (it knows them because `dim_product._loaded_at` is newer than the fact's
-last load), from the earliest affected date onwards. It does so from the fact itself (fact → old version → SKU →
+of the SKUs whose versions changed (the `product_versions` rows in the fact's own watermark window), from the
+earliest changed effective date onwards. It does so from the fact itself (fact → old version → SKU →
 correct version), without re-reading the 500M-row source.
 
 The demo: WS-001-001 receives, in batch 1, a version effective 2025-03-01 with a 20% lower price. Before batch 1 it
@@ -112,26 +113,49 @@ version (see [RESULTS.md](RESULTS.md)). A singular test,
 `assert_sales_point_to_product_version_valid_on_sale_date`, fails if any sale points to a version that wasn't valid
 on its date: it is exactly the bug a snapshot-based dimension would introduce silently.
 
-### 3. Incremental loads by timestamp
+### 3. Incremental loads by timestamp, with the watermarks outside the marts
 
-Every source table has `updated_at`. Every incremental model processes `updated_at > max(updated_at already
-loaded)`. The watermark is the **source** timestamp, not the business date, so:
+Every source table has `updated_at`, the moment the row was written in the source. Each incremental model processes
+a **window of source time**, and that window is stored in a small ETL table, not in the marts:
+
+```
+meta.etl_watermarks: model_name, source_name, run_started_at, low_watermark, high_watermark, finished_at
+```
+
+- a **pre-hook** (`wm_open`, [macros/watermarks.sql](macros/watermarks.sql)) inserts the row of this run:
+  `high_watermark` = `max(updated_at)` of the source *now*, captured before the model reads it (rows that arrive
+  while it runs wait for the next run); `low_watermark` = the `high_watermark` of the model's last finished run;
+- the model reads `updated_at > low_watermark - lookback and updated_at <= high_watermark` (`wm_window`);
+- a **post-hook** (`wm_close`) sets `finished_at`. Hooks run inside the model's transaction: if the model fails, its
+  row is rolled back and the next run restarts from the previous watermark. The table is created by `on-run-start`.
+
+**Lookback.** A timestamp watermark assumes that rows are committed in `updated_at` order. They aren't always: a
+long transaction can commit a row whose `updated_at` is older than rows already loaded. So the filter re-reads an
+overlap, `updated_at > low_watermark - var('watermark_lookback')` (default `1 hour`). Rows read twice are harmless,
+because every incremental model merges on its unique key. The generator includes such a row (line 900000000001,
+`updated_at` 30 minutes older than the watermark of the first load, committed in batch 1): it is loaded with the
+lookback, and with `--vars '{watermark_lookback: "0 seconds"}'` two tests fail (`assert_late_committed_rows_loaded`
+and the reconciliation). See RESULTS.md.
+
+Because the watermark is the **source** timestamp, not the business date:
 
 - **late-arriving facts** (a sale of October that reaches the source in November) are picked up, and they get the
   product version valid on their sale date, not today's;
 - **corrections** of old lines (the same `sales_line_id` re-sent with a newer `updated_at`, even years later) replace
-  the old row (`merge` on `sales_line_id`; `delete+insert` ran out of memory at 500M, see RESULTS.md);
+  the old row (`merge` on `sales_line_id`; see decision 7 for why not `delete+insert`);
 - **duplicates** in the source (the same line sent twice) are removed inside the batch with
   `qualify row_number() over (partition by sales_line_id order by updated_at desc) = 1`. Deduplicating only the batch
   (not the 500M-row source) is what keeps the incremental run cheap; the first build deduplicates the whole source
-  with `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), which only runs the window on the duplicated keys; a reconciliation test
-  (`assert_fact_reconciles_with_source`) checks that the fact has every distinct source line exactly once and the
-  same total amount.
+  with `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), which only runs the window on the duplicated keys; a
+  reconciliation test (`assert_fact_reconciles_with_source`) checks that the fact has every distinct source line
+  exactly once and the same total amount.
 
-Limitation, stated honestly: a timestamp watermark assumes that the source writes `updated_at` in commit order. A
-row committed late with an older timestamp would be missed. Real pipelines add a safety overlap (`updated_at >
-watermark - interval '1 hour'`, harmless with `merge`) or use CDC. Deleted source rows are not handled
-either (they'd need soft deletes or CDC).
+Retroactive SCD2 changes use the same mechanism: `fct_sales` keeps a second window, on `product_versions`, whose high
+watermark is what `dim_product` has already loaded; the SKUs changed in that window are re-keyed.
+
+Limitations: a row committed later than the lookback (more than 1 hour "in the past") would still be missed, and
+deleted source rows are not handled; both need CDC or soft deletes. If `meta.etl_watermarks` is lost, every model
+reprocesses its whole source (correct, because of the merges, but slow).
 
 ### 4. Late-arriving dimensions: two patterns
 
@@ -170,10 +194,30 @@ conformed attributes (example in `scripts/demo_checks.py`). Note the line reorga
 | Measures that don't add up | `expression_is_true: sales_amount = gross_amount - discount_amount`, `units > 0` |
 | Too many unknowns (broken lookup) | singular `assert_unknown_product_share_is_small` (warn) |
 | Late customers still inferred | `accepted_values(is_inferred, [false])` (warn) |
+| Rows committed late, behind the watermark | singular `assert_late_committed_rows_loaded` |
+| Audit / watermark columns leaking into the marts | singular `assert_no_audit_columns_in_marts` |
 
 A real bug the tests caught while building this: dbt could not infer that `fct_sales` depends on `dim_date`, because
 the `ref` only appears in the incremental branch (`{% if is_incremental() %}`); the first incremental run failed until
 a `-- depends_on:` hint was added.
+
+### 7. merge vs delete+insert for the big fact
+
+Both strategies give the same result (the tests pass with either); the fact uses `merge` by default and
+`--vars '{fct_sales_strategy: "delete+insert"}'` switches it. Measured on the batch 1 incremental run, from the same
+snapshot (details in RESULTS.md):
+
+| rows | DuckDB memory | merge | delete+insert |
+|---|---|---:|---:|
+| 5M | 750 MB / 4 GB | 0.39 s / 0.35 s | **0.15 s / 0.14 s** |
+| 50M | 750 MB / 4 GB | 3.16 s / 1.57 s | **1.50 s / 0.73 s** |
+| 500M | 750 MB | **66.8 s** | fails (out of memory; also with 1.2 GB) |
+| 500M | 4 GB | 41.9 s | **12.4 s** |
+
+`delete+insert` is 2-3.4× faster whenever it fits in memory, but in DuckDB a `DELETE` needs memory for every row
+group it touches, and corrections spread over six years touch almost all ~4,100 row groups of the 500M-row fact.
+With the ~1 GB this machine normally has free, only `merge` completes, so it is the default. This is a DuckDB
+measurement; other engines were not measured.
 
 ## Running it
 
@@ -184,7 +228,7 @@ cd dimensional-model
 export DBT_PROFILES_DIR=.
 uv run --group dbt dbt deps
 uv run scripts/generate.py init --rows 5000000   # batch 0: history 2021-01 → 2026-10 (≈ 5 s)
-uv run --group dbt dbt build                     # star schema: 15 models + 83 tests
+uv run --group dbt dbt build                     # star schema: 15 models + 85 tests
 uv run scripts/demo_checks.py before             # the records that will change
 uv run scripts/generate.py batch1                # batch 1: November 2026, with all the "real life" problems
 uv run --group dbt dbt build                     # incremental run
@@ -195,7 +239,7 @@ uv run --group dbt scripts/benchmark.py --runs 3 # key-type benchmark (builds th
 
 Everything is written to `data/dimensional.duckdb` (git-ignored). `generate.py` refuses to overwrite it: delete it
 to start again. DuckDB is limited to `DM_MEMORY_LIMIT` (default 1500MB) and `DM_THREADS` (default 4) and spills to
-`data/tmp`, because the machine also runs other services. `--rows 500000000` needs ~60 GB of disk for the star
+`data/tmp`, because the machine also runs other services. `--rows 500000000` leaves a 27 GB DuckDB file for the star
 schema, and peaked at 95 GiB with the benchmark (see RESULTS.md).
 
 ## Results (500M rows on a mini PC with <1 GB for DuckDB)
@@ -204,14 +248,16 @@ Full log, with the 5M and 50M runs and every problem found: [RESULTS.md](RESULTS
 
 | | 5M | 50M | 500M |
 |---|---:|---:|---:|
-| Generate the source (batch 0) | 5 s | 55 s | 9.5 min |
-| First `dbt build` (15 models + 83 tests) | 7.5 s | 22 s | 5.6 min |
-| Incremental `dbt build` (batch 1, +1.4% rows, all the "real life" cases) | 5.3 s | 16 s | 4.8 min |
+| Generate the source (batch 0) | 5 s | 55 s | 9.3 min |
+| First `dbt build` (15 models + 85 tests) | 7.4 s | 22 s | 5.5 min |
+| Incremental `dbt build` (batch 1, +1.4% rows, all the "real life" cases) | 5.3 s | 14 s | 2.5 min |
 | `fct_sales` rows | 5.07M | 50.7M | **507.0M** |
-| `fct_sales` size | 102 MiB | 1.0 GiB | 10.0 GiB |
+| `fct_sales` size (no audit columns) | 76.5 MiB | 752 MiB | 7.6 GiB |
+| `fct_sales` size of the first version, with `source_updated_at` + `_loaded_at` | 102 MiB | 1.0 GiB | 10.0 GiB |
 
-All 98 nodes pass at every scale, on the first and on the incremental run. DuckDB ran with `memory_limit=750MB` and
-4 threads, next to a media server and a Minecraft server.
+All 102 nodes pass at every scale, on the first and on the incremental run. DuckDB ran with `memory_limit=750MB` and
+4 threads, next to a media server and a Minecraft server. Moving the watermarks out of the fact made it 24% smaller
+and the incremental `fct_sales` run at 500M went from 127 s to 67 s.
 
 **Surrogate keys on the 507M-row fact** (median of 3 runs):
 
@@ -228,5 +274,5 @@ customer code, and their hash doesn't exist in the dimension, while the integer 
 flatter hash keys.
 
 What broke on the way to 500M (details in RESULTS.md): deduplicating 500M rows with a window ran out of memory (fixed
-with an anti-join trick that is also 4.5× faster), and DuckDB's `DELETE` (used by `delete+insert`) needs memory for
-every row group it touches, so corrections spread over six years ran out of memory: `fct_sales` uses `merge` instead.
+with an anti-join trick that is also 4.5× faster), and DuckDB's `DELETE` (used by `delete+insert`) runs out of memory
+at 500M with less than ~4 GB (decision 7).

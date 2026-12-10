@@ -1,0 +1,10 @@
+{
+ "settings": {"rows": 500000000, "memory_limit": "750MB", "threads": "4", "runs": 1,
+              "source": "scripts/run_500m_strategies.sh (data/run_500000000_v2.log)"},
+ "delete+insert": {"runs": [{"fct_sales_s": 19.4, "status": "error", "wall_s": 25.65, "peak_rss_gb": 1.11,
+   "error": "Out of Memory Error: failed to pin block of size 256.0 KiB (715.1 MiB/715.2 MiB used)"}]},
+ "delete+insert (1200MB, 2 threads)": {"runs": [{"fct_sales_s": 30.4, "status": "error", "wall_s": 35.41, "peak_rss_gb": 1.52,
+   "error": "Out of Memory Error: failed to pin block of size 256.0 KiB (1.1 GiB/1.1 GiB used)"}]},
+ "merge": {"runs": [{"fct_sales_s": 66.8, "status": "success", "wall_s": 152.01, "peak_rss_gb": 1.22,
+   "note": "inside the incremental dbt build (wall includes the 83 tests); all 102 nodes passed"}]}
+}

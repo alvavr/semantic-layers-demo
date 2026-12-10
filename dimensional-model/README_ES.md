@@ -35,10 +35,11 @@ raw (sistema origen, scripts/generate.py)        staging (vistas)           mart
 | `fct_budget` | hecho periódico a un grano más grueso | (fecha, mercado, línea, canal) | | drill-across con `fct_sales` mediante atributos conformados |
 
 La tabla de hechos guarda **solo claves subrogadas enteras y medidas numéricas aditivas** (`units`, `gross_amount`,
-`discount_amount`, `sales_amount`). Dos excepciones, a propósito: `sales_line_id` (una dimensión degenerada: el número
-de línea del origen, necesario como clave de merge de la carga incremental) y dos columnas de auditoría,
-`source_updated_at` (la marca de agua del incremental) y `_loaded_at` (la ejecución de dbt que escribió la fila). El
-benchmark mide también el hecho sin ellas.
+`discount_amount`, `sales_amount`), más `sales_line_id` (una dimensión degenerada: el número de línea del origen,
+necesario como clave de merge de la carga incremental). **Ninguna columna de auditoría** en los marts (ni
+`updated_at`, ni `_loaded_at`, ni hashes de fila): el estado del incremental vive en una tabla aparte,
+`meta.etl_watermarks` (decisión 3), y un test (`assert_no_audit_columns_in_marts`) lo garantiza. Una primera versión
+guardaba `source_updated_at` en el hecho: era la columna más grande de la tabla de 500M de filas (2,8 GiB, 28%).
 
 Cada dimensión tiene un **miembro desconocido** con clave `-1` (y `dim_customer` un miembro "no aplica" `-2` para
 ventas anónimas). Un hecho cuya clave natural no cruza se carga con `-1` en lugar de perderse (inner join) o quedarse
@@ -57,8 +58,7 @@ para modelos sin estado.
 
 Este proyecto muestra cómo tener claves Kimball en dbt igualmente: cada dimensión es un modelo **incremental** que
 
-1. lee solo las filas del origen cambiadas desde la última ejecución (`updated_at > max(source_updated_at)` en
-   `{{ this }}`);
+1. lee solo las filas del origen cambiadas desde la última ejecución (su ventana de marca de agua, ver decisión 3);
 2. busca la clave que ya tiene cada clave natural en `{{ this }}` y la conserva;
 3. a las claves naturales nuevas les da `max(clave existente) + row_number()`, ordenado por la clave natural
    (determinista);
@@ -108,8 +108,8 @@ si el 20-11-2026 el equipo de precios registra un precio que cambió el 01-03-20
 
 Los hechos tienen que seguirle: `fct_sales` busca la versión del producto vigente en la **fecha de venta** (un join
 por rango `sale_date >= valid_from and sale_date < valid_to`) y, en cada ejecución incremental, **re-asigna la
-clave** de los hechos existentes de los SKUs cuyas versiones se han reescrito (los conoce porque
-`dim_product._loaded_at` es posterior a la última carga del hecho), desde la fecha afectada más antigua. Lo hace desde
+clave** de los hechos existentes de los SKUs cuyas versiones han cambiado (las filas de `product_versions` dentro de la propia ventana de marca de
+agua del hecho), desde la fecha efectiva cambiada más antigua. Lo hace desde
 el propio hecho (hecho → versión antigua → SKU → versión correcta), sin volver a leer el origen de 500M de filas.
 
 La demo: WS-001-001 recibe, en el lote 1, una versión efectiva el 01-03-2025 con un precio un 20% más bajo. Antes del
@@ -118,27 +118,54 @@ lote 1 tenía cuatro versiones; después, cinco, y las ventas entre el 01-03-202
 `assert_sales_point_to_product_version_valid_on_sale_date`, falla si alguna venta apunta a una versión que no estaba
 vigente en su fecha: es justo el error que introduciría en silencio una dimensión basada en snapshots.
 
-### 3. Cargas incrementales por timestamp
+### 3. Cargas incrementales por timestamp, con las marcas de agua fuera de los marts
 
-Todas las tablas del origen tienen `updated_at`. Cada modelo incremental procesa `updated_at > max(updated_at ya
-cargado)`. La marca de agua es el timestamp **del origen**, no la fecha de negocio, así que:
+Todas las tablas del origen tienen `updated_at`, el momento en que se escribió la fila en el origen. Cada modelo
+incremental procesa una **ventana de tiempo del origen**, y esa ventana se guarda en una pequeña tabla de ETL, no en
+los marts:
+
+```
+meta.etl_watermarks: model_name, source_name, run_started_at, low_watermark, high_watermark, finished_at
+```
+
+- un **pre-hook** (`wm_open`, [macros/watermarks.sql](macros/watermarks.sql)) inserta la fila de esta ejecución:
+  `high_watermark` = `max(updated_at)` del origen *ahora*, capturado antes de que el modelo lo lea (las filas que
+  lleguen mientras se ejecuta esperan a la siguiente); `low_watermark` = el `high_watermark` de la última ejecución
+  terminada del modelo;
+- el modelo lee `updated_at > low_watermark - lookback and updated_at <= high_watermark` (`wm_window`);
+- un **post-hook** (`wm_close`) rellena `finished_at`. Los hooks se ejecutan dentro de la transacción del modelo: si
+  el modelo falla, su fila se deshace y la siguiente ejecución vuelve a empezar desde la marca anterior. La tabla la
+  crea `on-run-start`.
+
+**Lookback (solape).** Una marca de agua por timestamp asume que las filas se confirman en orden de `updated_at`. No
+siempre es así: una transacción larga puede confirmar una fila cuyo `updated_at` es anterior a filas ya cargadas. Por
+eso el filtro vuelve a leer un solape, `updated_at > low_watermark - var('watermark_lookback')` (por defecto
+`1 hour`). Leer filas dos veces es inocuo, porque todos los modelos incrementales hacen merge sobre su clave única. El
+generador incluye una fila así (la línea 900000000001, con un `updated_at` 30 minutos anterior a la marca de la
+primera carga, confirmada en el lote 1): se carga con el lookback, y con `--vars '{watermark_lookback: "0 seconds"}'`
+fallan dos tests (`assert_late_committed_rows_loaded` y la conciliación). Ver RESULTS.md.
+
+Como la marca de agua es el timestamp **del origen**, no la fecha de negocio:
 
 - los **hechos que llegan tarde** (una venta de octubre que llega al origen en noviembre) se recogen, y se les asigna
   la versión de producto vigente en su fecha de venta, no la de hoy;
 - las **correcciones** de líneas antiguas (el mismo `sales_line_id` reenviado con un `updated_at` más nuevo, aunque
-  sea años después) sustituyen a la fila antigua (`merge` sobre `sales_line_id`; `delete+insert` se quedaba sin
-  memoria con 500M, ver RESULTS.md);
+  sea años después) sustituyen a la fila antigua (`merge` sobre `sales_line_id`; ver la decisión 7 sobre por qué no
+  `delete+insert`);
 - los **duplicados** del origen (la misma línea enviada dos veces) se eliminan dentro del lote con
   `qualify row_number() over (partition by sales_line_id order by updated_at desc) = 1`. Deduplicar solo el lote (no
   el origen de 500M de filas) es lo que mantiene barata la ejecución incremental; la primera carga deduplica todo el
-  origen con `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), que solo aplica la ventana a las claves duplicadas; un test de conciliación
-  (`assert_fact_reconciles_with_source`) comprueba que el hecho tiene cada línea distinta del origen exactamente una
-  vez y el mismo importe total.
+  origen con `dedup_latest` ([macros/dedup.sql](macros/dedup.sql)), que solo aplica la ventana a las claves
+  duplicadas; un test de conciliación (`assert_fact_reconciles_with_source`) comprueba que el hecho tiene cada línea
+  distinta del origen exactamente una vez y el mismo importe total.
 
-Limitación, dicha claramente: una marca de agua por timestamp asume que el origen escribe `updated_at` en orden de
-commit. Una fila confirmada tarde con un timestamp más antiguo se perdería. Los pipelines reales añaden un margen de
-solape (`updated_at > marca - interval '1 hour'`, inocuo con `merge`) o usan CDC. Tampoco se tratan los
-borrados en origen (harían falta borrados lógicos o CDC).
+Los cambios SCD2 retroactivos usan el mismo mecanismo: `fct_sales` mantiene una segunda ventana, sobre
+`product_versions`, cuyo límite superior es lo que `dim_product` ya ha cargado; se re-asignan los SKUs cambiados en
+esa ventana.
+
+Limitaciones: una fila confirmada más tarde que el lookback (más de 1 hora "en el pasado") se seguiría perdiendo, y no
+se tratan los borrados en origen; ambas cosas necesitan CDC o borrados lógicos. Si se pierde `meta.etl_watermarks`,
+cada modelo reprocesa todo su origen (correcto, gracias a los merges, pero lento).
 
 ### 4. Dimensiones que llegan tarde: dos patrones
 
@@ -177,10 +204,30 @@ común y se cruzan por los atributos conformados (ejemplo en `scripts/demo_check
 | Medidas que no cuadran | `expression_is_true: sales_amount = gross_amount - discount_amount`, `units > 0` |
 | Demasiados desconocidos (lookup roto) | singular `assert_unknown_product_share_is_small` (warn) |
 | Clientes que siguen inferidos | `accepted_values(is_inferred, [false])` (warn) |
+| Filas confirmadas tarde, por detrás de la marca de agua | singular `assert_late_committed_rows_loaded` |
+| Columnas de auditoría o marca de agua colándose en los marts | singular `assert_no_audit_columns_in_marts` |
 
 Un error real que destaparon los tests mientras se construía: dbt no podía inferir que `fct_sales` depende de
 `dim_date`, porque el `ref` solo aparece en la rama incremental (`{% if is_incremental() %}`); la primera ejecución
 incremental falló hasta añadir una pista `-- depends_on:`.
+
+### 7. merge frente a delete+insert en el hecho grande
+
+Las dos estrategias dan el mismo resultado (los tests pasan con ambas); el hecho usa `merge` por defecto y
+`--vars '{fct_sales_strategy: "delete+insert"}'` lo cambia. Medido en la ejecución incremental del lote 1, desde la
+misma copia de la base de datos (detalle en RESULTS.md):
+
+| filas | memoria de DuckDB | merge | delete+insert |
+|---|---|---:|---:|
+| 5M | 750 MB / 4 GB | 0,39 s / 0,35 s | **0,15 s / 0,14 s** |
+| 50M | 750 MB / 4 GB | 3,16 s / 1,57 s | **1,50 s / 0,73 s** |
+| 500M | 750 MB | **66,8 s** | falla (sin memoria; también con 1,2 GB) |
+| 500M | 4 GB | 41,9 s | **12,4 s** |
+
+`delete+insert` es 2-3,4 veces más rápido siempre que cabe en memoria, pero en DuckDB un `DELETE` necesita memoria
+por cada row group que toca, y las correcciones repartidas en seis años tocan casi los ~4.100 row groups del hecho de
+500M de filas. Con el ~1 GB que esta máquina tiene libre normalmente, solo `merge` termina, así que es el valor por
+defecto. Es una medición de DuckDB; otros motores no se han medido.
 
 ## Cómo ejecutarlo
 
@@ -191,7 +238,7 @@ cd dimensional-model
 export DBT_PROFILES_DIR=.
 uv run --group dbt dbt deps
 uv run scripts/generate.py init --rows 5000000   # lote 0: historia 2021-01 → 2026-10 (≈ 5 s)
-uv run --group dbt dbt build                     # esquema en estrella: 15 modelos + 83 tests
+uv run --group dbt dbt build                     # esquema en estrella: 15 modelos + 85 tests
 uv run scripts/demo_checks.py before             # los registros que van a cambiar
 uv run scripts/generate.py batch1                # lote 1: noviembre de 2026, con todos los problemas "reales"
 uv run --group dbt dbt build                     # ejecución incremental
@@ -203,7 +250,7 @@ uv run --group dbt scripts/benchmark.py --runs 3 # benchmark de tipos de clave (
 Todo se escribe en `data/dimensional.duckdb` (ignorado por git). `generate.py` se niega a sobrescribirlo: hay que
 borrarlo para empezar de nuevo. DuckDB está limitado por `DM_MEMORY_LIMIT` (por defecto 1500MB) y `DM_THREADS` (por
 defecto 4) y vuelca a disco en `data/tmp`, porque la máquina también ejecuta otros servicios. `--rows 500000000`
-necesita ~60 GB de disco para el esquema en estrella, con un pico de 95 GiB durante el benchmark (ver RESULTS.md).
+deja un fichero DuckDB de 27 GB con el esquema en estrella, con un pico de 95 GiB durante el benchmark (ver RESULTS.md).
 
 ## Resultados (500M de filas en un mini PC con <1 GB para DuckDB)
 
@@ -212,14 +259,16 @@ inglés).
 
 | | 5M | 50M | 500M |
 |---|---:|---:|---:|
-| Generar el origen (lote 0) | 5 s | 55 s | 9,5 min |
-| Primer `dbt build` (15 modelos + 83 tests) | 7,5 s | 22 s | 5,6 min |
-| `dbt build` incremental (lote 1, +1,4% filas, todos los casos "reales") | 5,3 s | 16 s | 4,8 min |
+| Generar el origen (lote 0) | 5 s | 55 s | 9,3 min |
+| Primer `dbt build` (15 modelos + 85 tests) | 7,4 s | 22 s | 5,5 min |
+| `dbt build` incremental (lote 1, +1,4% filas, todos los casos "reales") | 5,3 s | 14 s | 2,5 min |
 | Filas de `fct_sales` | 5,07M | 50,7M | **507,0M** |
-| Tamaño de `fct_sales` | 102 MiB | 1,0 GiB | 10,0 GiB |
+| Tamaño de `fct_sales` (sin columnas de auditoría) | 76,5 MiB | 752 MiB | 7,6 GiB |
+| Tamaño de `fct_sales` en la primera versión, con `source_updated_at` + `_loaded_at` | 102 MiB | 1,0 GiB | 10,0 GiB |
 
-Los 98 nodos pasan en todas las escalas, en la primera ejecución y en la incremental. DuckDB funcionó con
-`memory_limit=750MB` y 4 hilos, junto a un servidor multimedia y un servidor de Minecraft.
+Los 102 nodos pasan en todas las escalas, en la primera ejecución y en la incremental. DuckDB funcionó con
+`memory_limit=750MB` y 4 hilos, junto a un servidor multimedia y un servidor de Minecraft. Sacar las marcas de agua
+del hecho lo hizo un 24% más pequeño, y la ejecución incremental de `fct_sales` a 500M pasó de 127 s a 67 s.
 
 **Claves subrogadas en el hecho de 507M de filas** (mediana de 3 ejecuciones):
 
@@ -237,5 +286,4 @@ ocupaba casi lo mismo que los enteros: las pruebas pequeñas favorecen a las cla
 
 Lo que se rompió camino de los 500M (detalle en RESULTS.md): deduplicar 500M de filas con una ventana se quedó sin
 memoria (resuelto con un truco de anti-join que además es 4,5 veces más rápido), y el `DELETE` de DuckDB (que usa
-`delete+insert`) necesita memoria por cada row group que toca, así que las correcciones repartidas en seis años se
-quedaban sin memoria: `fct_sales` usa `merge` en su lugar.
+`delete+insert`) se queda sin memoria a 500M con menos de ~4 GB (decisión 7).

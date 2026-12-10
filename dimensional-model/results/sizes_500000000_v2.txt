@@ -1,0 +1,19 @@
+┌─────────────────┬───────────────┐
+│   column_name   │      mib      │
+│     varchar     │ decimal(22,2) │
+├─────────────────┼───────────────┤
+│ sales_amount    │       1715.00 │
+│ gross_amount    │       1700.00 │
+│ customer_id     │       1239.00 │
+│ discount_amount │       1097.25 │
+│ product_id      │       1032.25 │
+│ sales_line_id   │        970.00 │
+│ units           │        685.50 │
+│ market_id       │        259.25 │
+│ channel_id      │        148.50 │
+│ date_id         │          2.50 │
+└─────────────────┴───────────────┘
+  10 rows               2 columns
+
+[('25.1 GiB', 12163)]
+[('fct_sales', 'sales_line_id'), ('fct_sales', 'date_id'), ('fct_sales', 'product_id'), ('fct_sales', 'customer_id'), ('fct_sales', 'channel_id'), ('fct_sales', 'market_id'), ('fct_sales', 'units'), ('fct_sales', 'gross_amount'), ('fct_sales', 'discount_amount'), ('fct_sales', 'sales_amount')]

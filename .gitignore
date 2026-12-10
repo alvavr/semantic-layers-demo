@@ -31,3 +31,4 @@ dimensional-model/logs/
 dimensional-model/.user.yml
 dimensional-model/data/*.json
 dimensional-model/data/*.log
+dimensional-model/data/

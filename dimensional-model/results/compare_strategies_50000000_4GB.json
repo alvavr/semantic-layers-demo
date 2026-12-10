@@ -1,0 +1,66 @@
+{
+ "merge": {
+  "runs": [
+   {
+    "fct_sales_s": 1.5733394622802734,
+    "status": "success",
+    "wall_s": 6.94,
+    "peak_rss_gb": 1.6011238098144531,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 1.6121089458465576,
+    "status": "success",
+    "wall_s": 6.9,
+    "peak_rss_gb": 1.6156883239746094,
+    "error": null
+   },
+   {
+    "fct_sales_s": 1.5701842308044434,
+    "status": "success",
+    "wall_s": 5.12,
+    "peak_rss_gb": 1.5758247375488281,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 1.5733394622802734,
+  "wall_median_s": 6.9,
+  "peak_rss_max_gb": 1.6156883239746094
+ },
+ "delete+insert": {
+  "runs": [
+   {
+    "fct_sales_s": 0.7219529151916504,
+    "status": "success",
+    "wall_s": 6.28,
+    "peak_rss_gb": 1.464324951171875,
+    "error": null,
+    "tests": "Done. PASS=23 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=23"
+   },
+   {
+    "fct_sales_s": 0.7277064323425293,
+    "status": "success",
+    "wall_s": 6.3,
+    "peak_rss_gb": 1.4362640380859375,
+    "error": null
+   },
+   {
+    "fct_sales_s": 0.731865406036377,
+    "status": "success",
+    "wall_s": 4.42,
+    "peak_rss_gb": 1.4535140991210938,
+    "error": null
+   }
+  ],
+  "fct_sales_median_s": 0.7277064323425293,
+  "wall_median_s": 6.28,
+  "peak_rss_max_gb": 1.464324951171875
+ },
+ "settings": {
+  "rows": 50000000,
+  "memory_limit": "4GB",
+  "threads": "8",
+  "runs": 3
+ }
+}
