@@ -16,7 +16,7 @@ the 500M runs are committed in [results/](results/).
 | | |
 |---|---|
 | Machine | mini PC, AMD Ryzen 7 5800H (8 cores / 16 threads), 15 GB RAM, NVMe SSD (WD SN530 1 TB), Bazzite Linux (kernel 6.17) |
-| Shared with | a media server and a Minecraft server (Java, 3.5 GB RSS): **only ~2.5 GB of RAM available, swap full**. For the "more memory" comparison of v2, Álvaro stopped both services (~6.9 GB available) |
+| Shared with | other services running on the same machine: **only ~2.5 GB of RAM available, swap full**. For the "more memory" comparison of v2 those services were stopped (~6.9 GB available) |
 | Software | DuckDB 2.0.1, dbt Core 1.12.8, dbt-duckdb 1.11.1, dbt_utils 1.4.2, Python 3.12 via uv |
 | DuckDB limits | `memory_limit` **750 MB**, `threads=4` (v1 benchmark: 700 MB); "more memory" comparison: **4 GB**, `threads=8`; `temp_directory=data/tmp`; every heavy command under `nice -n 10` |
 | Safety | a watchdog logged available RAM and disk every 10 s (`data/memwatch.log`) and would have killed only this project's processes below 400 MB of available RAM. It never fired |

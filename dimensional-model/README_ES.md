@@ -267,7 +267,7 @@ inglés).
 | Tamaño de `fct_sales` en la primera versión, con `source_updated_at` + `_loaded_at` | 102 MiB | 1,0 GiB | 10,0 GiB |
 
 Los 102 nodos pasan en todas las escalas, en la primera ejecución y en la incremental. DuckDB funcionó con
-`memory_limit=750MB` y 4 hilos, junto a un servidor multimedia y un servidor de Minecraft. Sacar las marcas de agua
+`memory_limit=750MB` y 4 hilos, junto a otros servicios que corren en la misma máquina. Sacar las marcas de agua
 del hecho lo hizo un 24% más pequeño, y la ejecución incremental de `fct_sales` a 500M pasó de 127 s a 67 s.
 
 **Claves subrogadas en el hecho de 507M de filas** (mediana de 3 ejecuciones):

@@ -256,7 +256,7 @@ Full log, with the 5M and 50M runs and every problem found: [RESULTS.md](RESULTS
 | `fct_sales` size of the first version, with `source_updated_at` + `_loaded_at` | 102 MiB | 1.0 GiB | 10.0 GiB |
 
 All 102 nodes pass at every scale, on the first and on the incremental run. DuckDB ran with `memory_limit=750MB` and
-4 threads, next to a media server and a Minecraft server. Moving the watermarks out of the fact made it 24% smaller
+4 threads, next to other services running on the same machine. Moving the watermarks out of the fact made it 24% smaller
 and the incremental `fct_sales` run at 500M went from 127 s to 67 s.
 
 **Surrogate keys on the 507M-row fact** (median of 3 runs):
