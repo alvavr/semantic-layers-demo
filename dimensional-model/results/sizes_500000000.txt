@@ -1,8 +1,3 @@
-Traceback (most recent call last):
-  File "<string>", line 8, in <module>
-  File "/var/home/avillarroel/proyectos/semantic-layers-demo/.venv/lib/python3.12/site-packages/duckdb/_relation.py", line 3018, in guarded
-    raise _trimmed(error) from error.__cause__
-_duckdb.ResourceInUseException: Resource In Use Error: connection has an unfinished result from execute(); call complete() or abort(), or fetch until a fetch returns no rows, before other work on this connection, or use a separate connection from cursor()
 ┌───────────────┬───────────────┬────────────┬──────────────┬───┬─────────────┬──────────┬──────────────┬──────────────┐
 │ database_name │ database_size │ block_size │ total_blocks │ … │ free_blocks │ wal_size │ memory_usage │ memory_limit │
 │    varchar    │    varchar    │   int64    │    int64     │ … │    int64    │ varchar  │   varchar    │   varchar    │
