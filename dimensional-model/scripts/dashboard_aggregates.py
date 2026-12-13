@@ -125,6 +125,35 @@ from base b join dw.dim_product p using (product_id)
 group by p.sku order by sales desc limit 25
 """)
 
+# Top 15 por cada combinación de filtros (año, mercado, canal, línea), para que el dashboard lo filtre.
+# "All" marca un filtro sin aplicar.
+con.execute("""
+create temp table sku_sales as
+select year(b.month_start)::varchar as year, b.market, b.channel, b.product_line as line, p.sku, sum(b.sales) as sales
+from base b join dw.dim_product p using (product_id)
+group by all
+""")
+ranked = con.execute("""
+with combos as (
+    select coalesce(year, 'All') as year, coalesce(market, 'All') as market,
+           coalesce(channel, 'All') as channel, coalesce(line, 'All') as line, sku, sum(sales) as sales
+    from sku_sales group by cube (year, market, channel, line), sku
+)
+select year, market, channel, line, sku, round(sales, 2)::double
+from combos
+qualify row_number() over (partition by year, market, channel, line order by sales desc, sku) <= 15
+order by year, market, channel, line, sales desc, sku
+""").fetchall()
+names = dict(con.execute("select sku, arg_max(product_name, valid_from) from dw.dim_product group by sku").fetchall())
+skus = sorted({r[4] for r in ranked})
+position = {sku: i for i, sku in enumerate(skus)}
+by_filter: dict[str, list] = {}
+for year, market, channel, line, sku, amount in ranked:
+    by_filter.setdefault(f"{year}|{market}|{channel}|{line}", []).append([position[sku], amount])
+top["currency"] = "EUR"
+top["products"] = [[sku, names[sku]] for sku in skus]
+top["by_filter"] = by_filter
+
 # Cuadre: las salidas deben sumar lo mismo que la tabla de hechos
 lines, units, sales = con.execute("select count(*), sum(units), sum(sales_amount) from dw.fct_sales").fetchone()
 cols = monthly["columns"]
@@ -139,6 +168,12 @@ assert not any(r[0] is None for r in monthly["rows"]), "hay ventas sin fecha en 
 plan_total = float(con.execute("select sum(budget_amount) from dw.fct_budget").fetchone()[0])
 got_plan = sum(r[budget["columns"].index("budget")] for r in budget["rows"])
 assert abs(got_plan - plan_total) < len(budget["rows"]) * 0.01, (got_plan, plan_total)
+
+# La combinación sin filtros debe coincidir con el top global
+i_sku, i_sales = top["columns"].index("sku"), top["columns"].index("sales")
+overall = by_filter["All|All|All|All"]
+assert [skus[i] for i, _ in overall] == [r[i_sku] for r in top["rows"][:15]], "el top sin filtros no coincide"
+assert all(abs(v - r[i_sales]) < 1 for (_, v), r in zip(overall, top["rows"])), "importes del top no coinciden"
 
 write("kpis", {"sales_lines": lines, "units": int(units), "sales": round(float(sales), 2),
                "budget": round(plan_total, 2), "first_month": monthly["rows"][0][0],
